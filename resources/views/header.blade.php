@@ -32,6 +32,29 @@ function active($name)
   .main-header .navbar-brand{color:#444; font-size: 16px}
   .navbar-toggle{color:#444}
   .active{background:#ddd}
+  /* LEBD premium student profile dropdown */
+  .lebd-profile-menu .lebd-profile-toggle{display:flex!important;align-items:center;gap:8px}
+  .lebd-profile-menu .lebd-profile-caret{font-size:14px;color:#17365d}
+  .lebd-profile-dropdown{width:350px!important;max-width:calc(100vw - 24px);padding:0!important;margin-top:8px!important;border:1px solid #d9e2ef!important;border-radius:18px!important;overflow:hidden;box-shadow:0 16px 42px rgba(8,29,58,.22)!important;background:#fff}
+  .lebd-profile-dropdown .lebd-profile-card-head{position:relative;display:block!important;height:auto!important;padding:0 20px 17px!important;text-align:center;overflow:hidden;background:#fff}
+  .lebd-profile-cover{position:absolute;top:0;left:0;right:0;height:112px;background:linear-gradient(135deg,#071d3b 0%,#123f75 72%,#dba92f 72%,#f5cf67 100%)}
+  .lebd-profile-avatar{position:relative;z-index:1;width:112px!important;height:112px!important;object-fit:cover;border-radius:50%;border:5px solid #e8bd4d;box-shadow:0 5px 16px rgba(0,0,0,.22);margin:35px auto 8px!important;display:block}
+  .lebd-profile-name{position:relative;color:#102b4c;font-size:23px;font-weight:700;line-height:1.3;margin-top:2px}
+  .lebd-profile-reg{display:inline-block;margin:8px auto 10px;padding:7px 18px;border-radius:22px;background:linear-gradient(180deg,#ffdf7c,#e5ad31);color:#14243a;font-size:14px;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.14)}
+  .lebd-profile-contact{border-bottom:1px solid #d9e0e9;padding:0 4px 12px;text-align:left;color:#17365d;font-size:13px}
+  .lebd-profile-contact div{display:flex;align-items:center;gap:10px;padding:5px 0;overflow-wrap:anywhere}
+  .lebd-profile-contact i{display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:#102f53;color:#f5c64f;font-size:14px}
+  .lebd-profile-links{display:block!important;padding:8px 14px 5px!important}
+  .lebd-profile-links a{display:flex!important;align-items:center;gap:12px;padding:8px 5px!important;color:#102b4c!important;font-size:15px;font-weight:600;border-radius:10px;white-space:normal}
+  .lebd-profile-links a:hover{background:#f1f5fa!important;color:#0c4a83!important}
+  .lebd-profile-links a>.fa-angle-right{margin-left:auto;color:#b18a32}
+  .lebd-menu-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#092342,#174b7b);color:#f4c44e;font-size:17px;box-shadow:0 3px 7px rgba(7,29,57,.16)}
+  .lebd-profile-logout{display:block!important;padding:8px 18px 16px!important;border-top:1px solid #edf0f4}
+  .lebd-profile-logout form{margin:0}
+  .lebd-profile-logout button{width:100%;padding:10px 12px;border:0;border-radius:10px;background:#102f53;color:#fff;font-weight:700;text-align:center}
+  .lebd-profile-logout button:hover{background:#c43c3c}
+  .lebd-profile-logout button i{margin-right:7px;color:#f5c64f}
+  @media(max-width:767px){.lebd-profile-dropdown{position:absolute!important;right:0!important;left:auto!important;width:320px!important}.lebd-profile-menu .dropdown-toggle{display:flex!important;align-items:center}}
 </style>
 
 <header class="main-header">
@@ -133,52 +156,35 @@ function active($name)
               <li class="footer"><a href="#">View all</a></li>
             </ul> --}}
           </li>
-          <!-- User Account Menu -->
-          <li class="dropdown user user-menu">
-            <!-- Menu Toggle Button -->
-            <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-              <!-- The user image in the navbar-->
+          <!-- Premium LEBD Student Profile Menu -->
+          <li class="dropdown user user-menu lebd-profile-menu">
+            <a href="#" class="dropdown-toggle lebd-profile-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
               <img src="{{$user->image ? :'/img/avatar.png' }}" class="user-image" alt="User Image">
-              <!-- hidden-xs hides the username on small devices so only the image appears. -->
               <span class="hidden-xs">{{$user->name}}</span>
+              <i class="fa fa-angle-down lebd-profile-caret"></i>
             </a>
-            <ul class="dropdown-menu">
-              <!-- The user image in the menu -->
-              <li class="user-header" style="height: 100%">
-                <img src="{{$user->image ? :'/img/avatar.png' }} " class="img-circle" alt="User Image"/>
-                <h4 style="color: #000">
-                  {{$user->name}}</br>
-                  <small>Reg. ID: {{$source->numset($user->id, 6)}}<br>
-                  {{$user->email}}</br>
-                  {{$user->contact}}</small>
-                  </h4>
-                <div class="clearfix"></div>
+            <ul class="dropdown-menu lebd-profile-dropdown">
+              <li class="lebd-profile-card-head">
+                <div class="lebd-profile-cover"></div>
+                <img src="{{$user->image ? :'/img/avatar.png' }}" class="lebd-profile-avatar" alt="Profile picture">
+                <div class="lebd-profile-name">{{$user->name}}</div>
+                <div class="lebd-profile-reg"><i class="fa fa-user"></i> Reg. ID: {{$source->numset($user->id, 6)}}</div>
+                <div class="lebd-profile-contact">
+                  <div><i class="fa fa-envelope"></i><span>{{$user->email}}</span></div>
+                  <div><i class="fa fa-phone"></i><span>{{$user->contact}}</span></div>
+                </div>
               </li>
-              <!-- Menu Body -->
-              {{-- <li class="user-body">
-                <div class="row">
-                  <div class="col-xs-4 text-center">
-                    <a href="#">Followers</a>
-                  </div>
-                  <div class="col-xs-4 text-center">
-                    <a href="#">Sales</a>
-                  </div>
-                  <div class="col-xs-4 text-center">
-                    <a href="#">Friends</a>
-                  </div>
-                </div><!-- /.row -->
-              </li> --}}
-              <!-- Menu Footer-->
-              <li class="user-footer">
-                <div class="pull-left">
-                  <a href="{{route('students.profile')}}" class="btn btn-default btn-flat">Profile</a>
-                </div>
-                <div class="pull-right">
-                  <form action="{{route('students.logout')}}" method="post">
-                    @csrf
-                    <button type="submit" class="btn btn-primary" onclick="return confirm('Are you sure you want to logout?')">Logout</button>
-                  </form>
-                </div>
+              <li class="lebd-profile-links">
+                <a href="{{route('students.dashboard')}}"><span class="lebd-menu-icon"><i class="fa fa-tachometer"></i></span><span>ড্যাশবোর্ড</span><i class="fa fa-angle-right"></i></a>
+                <a href="{{route('students.my-syllabus')}}"><span class="lebd-menu-icon"><i class="fa fa-book"></i></span><span>শিক্ষণ সহায় / আমার সিলেবাস</span><i class="fa fa-angle-right"></i></a>
+                <a href="{{route('students.my-course')}}"><span class="lebd-menu-icon"><i class="fa fa-layer-group"></i></span><span>আমার কোর্স সমূহ</span><i class="fa fa-angle-right"></i></a>
+                <a href="{{route('students.profile')}}"><span class="lebd-menu-icon"><i class="fa fa-user-circle"></i></span><span>প্রোফাইল</span><i class="fa fa-angle-right"></i></a>
+              </li>
+              <li class="lebd-profile-logout">
+                <form action="{{route('students.logout')}}" method="post">
+                  @csrf
+                  <button type="submit" onclick="return confirm('Are you sure you want to logout?')"><i class="fa fa-sign-out"></i> লগআউট</button>
+                </form>
               </li>
             </ul>
           </li>

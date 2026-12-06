@@ -8,7 +8,7 @@ use App\Http\Controllers\MCQJobPreparation\SubscriptionPaymentController;
 use App\Http\Controllers\MCQJobPreparation\SubscriptionReferralController;
 
 // LEBD-05: Existing MCQ admin routes, unchanged.
-Route::middleware('auth')->prefix('admin/mcq-subscription')->name('admin.mcq-subscription.')->group(function () {
+Route::middleware(['auth','lebd.role-access'])->prefix('admin/mcq-subscription')->name('admin.mcq-subscription.')->group(function () {
     Route::get('/', [PackageController::class, 'index'])->name('index');
     Route::get('/create', [PackageController::class, 'create'])->name('create');
     Route::post('/', [PackageController::class, 'store'])->name('store');

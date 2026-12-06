@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Carbon\Carbon;
+use App\Services\AdminBalanceApprovalService;
 
 class InvestController extends Controller
 {
@@ -42,6 +43,7 @@ class InvestController extends Controller
             'grandTotal' => (float) array_sum($totals),
             'entries' => DB::table('admin_balance_investments')
                 ->orderBy('entry_date', 'desc')->orderBy('id', 'desc')->get(),
+            'pendingRequests' => DB::table('admin_balance_approval_requests')->where('request_type', 'invest')->where('status', 'pending')->where('submitted_by', Auth::id())->orderByDesc('id')->get(),
             'editEntry' => null,
         ];
     }
@@ -67,18 +69,17 @@ class InvestController extends Controller
         ]);
 
         $names = $this->investors();
-        DB::table('admin_balance_investments')->insert([
+        $payload = [
             'investor_key' => $data['investor_key'],
             'investor_name' => $names[$data['investor_key']],
             'entry_date' => Carbon::parse($data['entry_date'], 'Asia/Dhaka')->format('Y-m-d'),
             'amount' => $data['amount'],
             'details' => trim($data['details']),
             'created_by' => Auth::id(),
-            'created_at' => Carbon::now('Asia/Dhaka'),
-            'updated_at' => Carbon::now('Asia/Dhaka'),
-        ]);
+        ];
+        AdminBalanceApprovalService::submit('invest', 'create', $payload);
 
-        return redirect()->route('admin.balance.invest')->with('success', 'Investment entry সফলভাবে সংরক্ষণ করা হয়েছে।');
+        return redirect()->route('admin.balance.invest')->with('success', 'Investment entry Approval-এর জন্য পাঠানো হয়েছে। অনুমোদন না হওয়া পর্যন্ত মূল হিসাবের সঙ্গে যুক্ত হবে না।');
     }
 
     public function edit($id)
@@ -102,22 +103,24 @@ class InvestController extends Controller
             'details' => 'required|string|max:5000',
         ]);
         $names = $this->investors();
-        DB::table('admin_balance_investments')->where('id', $id)->update([
+        $payload = [
             'investor_key' => $data['investor_key'],
             'investor_name' => $names[$data['investor_key']],
             'entry_date' => Carbon::parse($data['entry_date'], 'Asia/Dhaka')->format('Y-m-d'),
             'amount' => $data['amount'],
             'details' => trim($data['details']),
-            'updated_at' => Carbon::now('Asia/Dhaka'),
-        ]);
-        return redirect()->route('admin.balance.invest')->with('success', 'Investment entry আপডেট হয়েছে।');
+        ];
+        AdminBalanceApprovalService::submit('invest', 'update', $payload, (int)$id, (array)$entry);
+        return redirect()->route('admin.balance.invest')->with('success', 'পরিবর্তনের অনুরোধ Approval-এর জন্য পাঠানো হয়েছে।');
     }
 
     public function destroy($id)
     {
         $this->ensureTable();
-        DB::table('admin_balance_investments')->where('id', $id)->delete();
-        return redirect()->route('admin.balance.invest')->with('success', 'Investment entry মুছে ফেলা হয়েছে।');
+        $entry = DB::table('admin_balance_investments')->where('id', $id)->first();
+        abort_if(!$entry, 404);
+        AdminBalanceApprovalService::submit('invest', 'delete', [], (int)$id, (array)$entry);
+        return redirect()->route('admin.balance.invest')->with('success', 'মুছে ফেলার অনুরোধ Approval-এর জন্য পাঠানো হয়েছে।');
     }
 
     public function report($investor)
@@ -125,8 +128,22 @@ class InvestController extends Controller
         $this->ensureTable();
         $investors = $this->investors();
         abort_unless(isset($investors[$investor]), 404);
-        $entries = DB::table('admin_balance_investments')->where('investor_key', $investor)
-            ->orderBy('entry_date', 'asc')->orderBy('id', 'asc')->get();
+        $entryQuery = DB::table('admin_balance_investments as inv')
+            ->leftJoin('users as entry_admin', 'entry_admin.id', '=', 'inv.created_by')
+            ->where('inv.investor_key', $investor)
+            ->orderBy('inv.entry_date', 'asc')->orderBy('inv.id', 'asc')
+            ->select('inv.*', 'entry_admin.name as entry_admin_name');
+
+        if (Schema::hasColumn('admin_balance_investments', 'approval_request_id')) {
+            $entryQuery->leftJoin('admin_balance_approval_requests as approval_request', 'approval_request.id', '=', 'inv.approval_request_id')
+                ->addSelect('approval_request.status as approval_status', 'approval_request.applied_at as approval_time');
+        } else {
+            $entryQuery->addSelect(DB::raw("'approved' as approval_status"), 'inv.created_at as approval_time');
+        }
+        if (!Schema::hasColumn('admin_balance_investments', 'transaction_id')) {
+            $entryQuery->addSelect(DB::raw("CONCAT('LEGACY-INV-', LPAD(inv.id, 8, '0')) as transaction_id"));
+        }
+        $entries = $entryQuery->get();
         $total = (float) DB::table('admin_balance_investments')->where('investor_key', $investor)->sum('amount');
         return view('admin.balance.invest-report', [
             'investorKey' => $investor,

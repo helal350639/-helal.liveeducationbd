@@ -69,6 +69,13 @@
 .lebd-circular-read .cr-images{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
 .lebd-circular-read .cr-images img{width:100%;height:auto;max-height:680px;object-fit:contain;border:1px solid #e3eaf4;border-radius:11px;background:#f9fbff}
 .lebd-circular-read .cr-empty{color:#78869a;font-size:14px;margin:0}.lebd-circular-read .cr-footer{text-align:center;margin-top:22px}
+.lebd-circular-read .cr-update-list{display:grid;gap:12px}
+.lebd-circular-read .cr-update-item{border:1px solid #dce8f4;border-left:4px solid #0874db;border-radius:12px;padding:15px;background:#f9fcff}
+.lebd-circular-read .cr-update-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#647b97;font-size:12px}
+.lebd-circular-read .cr-update-type{display:inline-block;background:#e5f1ff;color:#075ab7;padding:5px 10px;border-radius:20px;font-weight:800}
+.lebd-circular-read .cr-update-item h4{font-size:17px;font-weight:800;color:#153b70;margin:10px 0}
+.lebd-circular-read .cr-update-item p{white-space:pre-wrap;line-height:1.75;color:#34516f;margin:0}
+.lebd-circular-read .cr-update-date{margin-top:9px;color:#294764}
 @media(max-width:650px){.lebd-circular-read{padding:0 10px}.lebd-circular-read .cr-card{padding:15px}.lebd-circular-read .cr-hero{padding:19px 15px}.lebd-circular-read .cr-grid{grid-template-columns:1fr}.lebd-circular-read .cr-actions{width:100%}.lebd-circular-read .cr-actions .cr-btn{flex:1}}
 </style>
 <main class="lebd-circular-read">
@@ -112,6 +119,28 @@
             <p class="cr-empty">কোনো ছবি সংযুক্ত করা হয়নি।</p>
         @endforelse
     </section>
+    @if(isset($circular->updates) && $circular->updates->count())
+    <section class="cr-card" aria-labelledby="cr-updates-heading">
+        <h3 id="cr-updates-heading">নিয়োগের সর্বশেষ আপডেট</h3>
+        <div class="cr-update-list">
+            @foreach($circular->updates as $item)
+            <article class="cr-update-item">
+                <div class="cr-update-top">
+                    <span class="cr-update-type">{{ ucwords(str_replace('_', ' ', $item->update_type)) }}</span>
+                    @if($item->published_at)<time>{{ $item->published_at->format('d/m/Y') }}</time>@endif
+                </div>
+                <h4>{{ $item->title }}</h4>
+                @if(filled($item->description))<p>{{ $item->description }}</p>@endif
+                @if($item->event_date)<div class="cr-update-date"><strong>তারিখ:</strong> {{ $item->event_date->format('d/m/Y') }}</div>@endif
+                <div class="cr-actions" style="margin-top:12px">
+                    @if($item->pdf_url)<a class="cr-btn" target="_blank" rel="noopener noreferrer" href="{{ $item->pdf_url }}">PDF / Notice দেখুন ↗</a>@endif
+                    @if($item->source_url)<a class="cr-btn secondary" target="_blank" rel="noopener noreferrer" href="{{ $item->source_url }}">Official Source ↗</a>@endif
+                </div>
+            </article>
+            @endforeach
+        </div>
+    </section>
+    @endif
     <div class="cr-footer"><a class="cr-btn secondary" href="{{ route('home.circular') }}">← সকল চলমান নিয়োগ বিজ্ঞপ্তি</a></div>
 </main>
 <script>

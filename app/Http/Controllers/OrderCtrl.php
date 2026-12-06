@@ -10,6 +10,7 @@ use App\Models\Role;
 use App\Models\Order;
 use App\Models\Student;
 use App\Models\Referrer;
+use Illuminate\Support\Facades\DB;
 use App\Models\Batch;
 use App\Models\Department;
 use Auth;
@@ -158,9 +159,87 @@ class OrderCtrl extends Controller
     return back();
   }
 
-  public function referrerOrder()
+  /**
+   * Admin view of student referral accounts and their current wallet position.
+   *
+   * Net/available balance = students.referral_balance - pending withdrawals.
+   * The page is read-only; it does not change wallet or transaction records.
+   */
+  public function referrerOrder(Request $request)
   {
-    $referrers = Referrer::orderBy('id', 'DESC')->paginate(25);
-    return view('layouts.referrers.index', compact('referrers'));
+    $search = trim((string) $request->input('search', ''));
+
+    $referrerQuery = Student::query()
+      ->select('students.*')
+      ->selectSub(function ($query) {
+        $query->from('students as referred_students')
+          ->selectRaw('COUNT(*)')
+          ->whereColumn('referred_students.referred_by', 'students.id');
+      }, 'total_referrals')
+      ->selectSub(function ($query) {
+        $query->from('withdraw_requests')
+          ->selectRaw('COALESCE(SUM(withdraw_requests.amount), 0)')
+          ->whereColumn('withdraw_requests.student_id', 'students.id')
+          ->whereRaw('LOWER(withdraw_requests.status) = ?', ['pending']);
+      }, 'pending_withdraw_amount')
+      ->where(function ($query) {
+        $query->where('students.referral_balance', '>', 0)
+          ->orWhereExists(function ($subQuery) {
+            $subQuery->select(DB::raw(1))
+              ->from('students as referred_students')
+              ->whereColumn('referred_students.referred_by', 'students.id');
+          });
+      });
+
+    if ($search !== '') {
+      $referrerQuery->where(function ($query) use ($search) {
+        $query->where('students.name', 'like', '%' . $search . '%')
+          ->orWhere('students.contact', 'like', '%' . $search . '%')
+          ->orWhere('students.email', 'like', '%' . $search . '%')
+          ->orWhere('students.referral_id', 'like', '%' . $search . '%')
+          ->orWhere('students.id', 'like', '%' . $search . '%');
+      });
+    }
+
+    $referrers = $referrerQuery
+      ->orderByDesc('students.id')
+      ->paginate(25)
+      ->withQueryString();
+
+    // Summary totals use the same referral-account population, independent of pagination.
+    $summaryQuery = Student::query()
+      ->where(function ($query) {
+        $query->where('students.referral_balance', '>', 0)
+          ->orWhereExists(function ($subQuery) {
+            $subQuery->select(DB::raw(1))
+              ->from('students as referred_students')
+              ->whereColumn('referred_students.referred_by', 'students.id');
+          });
+      });
+
+    if ($search !== '') {
+      $summaryQuery->where(function ($query) use ($search) {
+        $query->where('students.name', 'like', '%' . $search . '%')
+          ->orWhere('students.contact', 'like', '%' . $search . '%')
+          ->orWhere('students.email', 'like', '%' . $search . '%')
+          ->orWhere('students.referral_id', 'like', '%' . $search . '%')
+          ->orWhere('students.id', 'like', '%' . $search . '%');
+      });
+    }
+
+    $summary = [
+      'referrers' => (clone $summaryQuery)->count(),
+      'total_referrals' => (int) DB::table('students as referred_students')
+        ->whereIn('referred_students.referred_by', (clone $summaryQuery)->select('students.id'))
+        ->count(),
+      'gross_balance' => (float) (clone $summaryQuery)->sum('students.referral_balance'),
+      'pending_withdraw' => (float) DB::table('withdraw_requests')
+        ->whereRaw('LOWER(status) = ?', ['pending'])
+        ->whereIn('student_id', (clone $summaryQuery)->select('students.id'))
+        ->sum('amount'),
+    ];
+    $summary['net_balance'] = max(0, round($summary['gross_balance'] - $summary['pending_withdraw'], 2));
+
+    return view('layouts.referrers.index', compact('referrers', 'summary', 'search'));
   }
 }

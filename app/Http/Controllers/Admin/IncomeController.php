@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Carbon\Carbon;
+use App\Services\AdminBalanceApprovalService;
 
 class IncomeController extends Controller
 {
@@ -25,12 +26,26 @@ class IncomeController extends Controller
 
     private function pageData(int $month, int $year): array
     {
-        $incomes = DB::table('admin_balance_incomes')
-            ->whereYear('entry_at', $year)
-            ->whereMonth('entry_at', $month)
-            ->orderBy('entry_at', 'asc')
-            ->orderBy('id', 'asc')
-            ->get();
+        $ledgerQuery = DB::table('admin_balance_incomes as i')
+            ->leftJoin('users as entry_admin', 'entry_admin.id', '=', 'i.created_by')
+            ->whereYear('i.entry_at', $year)
+            ->whereMonth('i.entry_at', $month)
+            ->orderBy('i.entry_at', 'asc')
+            ->orderBy('i.id', 'asc')
+            ->select('i.*', 'entry_admin.name as entry_admin_name');
+
+        if (Schema::hasColumn('admin_balance_incomes', 'approval_request_id')) {
+            $ledgerQuery->leftJoin('admin_balance_approval_requests as approval_request', 'approval_request.id', '=', 'i.approval_request_id')
+                ->addSelect('approval_request.status as approval_status', 'approval_request.applied_at as approval_time');
+        } else {
+            $ledgerQuery->addSelect(DB::raw("'approved' as approval_status"), 'i.created_at as approval_time');
+        }
+
+        if (!Schema::hasColumn('admin_balance_incomes', 'transaction_id')) {
+            $ledgerQuery->addSelect(DB::raw("CONCAT('LEGACY-INCOME-', LPAD(i.id, 8, '0')) as transaction_id"));
+        }
+
+        $incomes = $ledgerQuery->get();
 
         $now = Carbon::now('Asia/Dhaka');
 
@@ -38,6 +53,7 @@ class IncomeController extends Controller
             'section' => 'Income',
             'sectionBn' => 'আয় হিসাব',
             'incomes' => $incomes,
+            'pendingRequests' => DB::table('admin_balance_approval_requests')->where('request_type', 'income')->where('status', 'pending')->where('submitted_by', Auth::id())->orderByDesc('id')->get(),
             'monthlyTotal' => (float) DB::table('admin_balance_incomes')
                 ->whereYear('entry_at', $year)
                 ->whereMonth('entry_at', $month)
@@ -125,20 +141,16 @@ class IncomeController extends Controller
             }
         }
 
-        DB::transaction(function () use ($validated) {
-            foreach ($validated['entries'] as $entry) {
-                DB::table('admin_balance_incomes')->insert([
-                    'entry_at' => Carbon::parse($entry['entry_at'], 'Asia/Dhaka')
-                        ->timezone('Asia/Dhaka')->format('Y-m-d H:i:s'),
-                    'income_head' => trim($entry['income_head']),
-                    'other_description' => null,
-                    'amount' => $entry['amount'],
-                    'created_by' => Auth::id(),
-                    'created_at' => Carbon::now('Asia/Dhaka'),
-                    'updated_at' => Carbon::now('Asia/Dhaka'),
-                ]);
-            }
-        });
+        $rows = array_map(function ($entry) {
+            return [
+                'entry_at' => Carbon::parse($entry['entry_at'], 'Asia/Dhaka')->timezone('Asia/Dhaka')->format('Y-m-d H:i:s'),
+                'income_head' => trim($entry['income_head']),
+                'other_description' => null,
+                'amount' => $entry['amount'],
+                'created_by' => Auth::id(),
+            ];
+        }, $validated['entries']);
+        AdminBalanceApprovalService::submit('income', 'create', ['entries' => $rows]);
 
         $firstEntry = $validated['entries'][0];
         $savedAt = Carbon::parse($firstEntry['entry_at'], 'Asia/Dhaka');
@@ -175,13 +187,14 @@ class IncomeController extends Controller
 
         $date = Carbon::parse($validated['entry_at'], 'Asia/Dhaka');
 
-        DB::table('admin_balance_incomes')->where('id', $id)->update([
+        $payload = [
             'entry_at' => $date->timezone('Asia/Dhaka')->format('Y-m-d H:i:s'),
             'income_head' => trim($validated['income_head']),
             'other_description' => null,
             'amount' => $validated['amount'],
-            'updated_at' => Carbon::now('Asia/Dhaka'),
-        ]);
+        ];
+        AdminBalanceApprovalService::submit('income', 'update', $payload, (int)$id, (array)$income);
+
 
         $now = Carbon::now('Asia/Dhaka');
         $targetRoute = ($date->month === $now->month && $date->year === $now->year)
@@ -201,7 +214,7 @@ class IncomeController extends Controller
 
         $date = Carbon::parse($income->entry_at, 'Asia/Dhaka');
 
-        DB::table('admin_balance_incomes')->where('id', $id)->delete();
+        AdminBalanceApprovalService::submit('income', 'delete', [], (int)$id, (array)$income);
 
         $now = Carbon::now('Asia/Dhaka');
         $targetRoute = ($date->month === $now->month && $date->year === $now->year)

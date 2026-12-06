@@ -7,7 +7,7 @@ use App\Http\Controllers\Admin\ExamSection\ExamPackageController;
 use App\Http\Controllers\Admin\ExamSection\ExamExtraStudentPickerController;
 use App\Http\Controllers\Admin\ExamSection\ExamExtraStudentGroupController;
 
-Route::middleware(['auth'])->prefix('admin/exam-section')->name('admin.exam-section.')->group(function () {
+Route::middleware(['auth','lebd.role-access'])->prefix('admin/exam-section')->name('admin.exam-section.')->group(function () {
  Route::get('/categories',[ExamSectionController::class,'category'])->name('categories');
  Route::post('/categories',[ExamSectionController::class,'storeCategory'])->name('categories.store');
  Route::put('/categories/{id}',[ExamSectionController::class,'updateCategory'])->name('categories.update');

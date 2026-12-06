@@ -1028,30 +1028,9 @@ function resetFields()
 {{-- Fix43: read the already-selected manual question hierarchy + all 11 filter stages and labels. --}}
 <script>
 function lebdGoToCsvWithContext() {
-    var main = document.getElementById('mcq_form');
-    if (!main) { alert('Question form not found.'); return; }
-    var pick = function(name) {
-        return Array.prototype.slice.call(main.querySelectorAll('select[name="' + name + '"] option:checked')).filter(function(o){ return !o.disabled && o.value !== ''; }).map(function(o){return o.value;});
-    };
-    var type = document.getElementById('type');
-    if (!type || type.value !== 'MCQ') { alert('Question Type থেকে MCQ নির্বাচন করুন।'); return; }
-    if (!pick('course_id[]').length || !pick('department_id[]').length) {
-        alert('প্রথমে Course এবং Department নির্বাচন করুন।'); return;
-    }
-    var chosen = [];
-    Array.prototype.forEach.call(main.querySelectorAll('select.lebd-question-filter'), function(select){
-        Array.prototype.forEach.call(select.selectedOptions, function(option){
-            if (option.value && !option.disabled) chosen.push(option.value);
-        });
-    });
-    var labels = Array.prototype.slice.call(main.querySelectorAll('input[name="label[]"]')).map(function(input){return input.value.trim();}).filter(Boolean);
-    var fields = {'course_ids':pick('course_id[]'),'department_ids':pick('department_id[]'),
-        'semester_ids':pick('semester_id[]'),'subject_ids':pick('subject_id[]'),
-        'chapter_ids':pick('chapter_id[]'),'sub_filter_ids':Array.from(new Set(chosen)), 'labels':labels};
-    var f=document.createElement('form');f.method='POST';f.action=@json(route('admin.question-csv.context'));
-    var csrf=document.createElement('input');csrf.type='hidden';csrf.name='_token';csrf.value=main.querySelector('input[name="_token"]').value;f.appendChild(csrf);
-    Object.keys(fields).forEach(function(name){fields[name].forEach(function(value){var i=document.createElement('input');i.type='hidden';i.name=name+'[]';i.value=value;f.appendChild(i);});});
-    document.body.appendChild(f);f.submit();
+    // CSV carries its own Course, Department, Subject, Chapter and Filter values per row.
+    // Do not require or copy the manual form's current selections into a shared session context.
+    window.location.href = @json(route('admin.question-csv.index'));
 }
 </script>
 @endsection

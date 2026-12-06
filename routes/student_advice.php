@@ -1,7 +1,7 @@
 <?php
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\StudentAdvice\StudentAdviceController;
-Route::middleware(['auth'])->prefix('admin/student-advice')->name('admin.student-advice.')->group(function(){
+Route::middleware(['auth','lebd.role-access'])->prefix('admin/student-advice')->name('admin.student-advice.')->group(function(){
  Route::get('/',[StudentAdviceController::class,'index'])->name('index');
  Route::post('/',[StudentAdviceController::class,'store'])->name('store');
  Route::put('/{advice}',[StudentAdviceController::class,'update'])->name('update');

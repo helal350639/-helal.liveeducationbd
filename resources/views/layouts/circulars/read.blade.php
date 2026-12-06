@@ -34,6 +34,7 @@ $value = $circular;
             <a href="{{route('circular.create')}}" title="Add New One" class="label label-info"><i class="fa fa-plus"></i></a>
             <a href="{{route('circular.index')}}" title="View" class="label label-success"><i class="fa fa-list"></i></a>
             <a href="{{route('circular.edit', $value->id)}}" class="label label-warning" title="Edit this"><i class="fa fa-edit"></i></a>
+            <a href="{{ route('circular.updates.index', $value->id) }}" class="label label-primary" title="Manage Exam, Result & Viva Updates"><i class="fa fa-calendar"></i> Manage Updates</a>
             
             <form style="display: inline" action="{{route('circular.destroy', $value->id)}}" method="POST">
               @csrf

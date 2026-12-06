@@ -16,7 +16,7 @@
             ->where('status', 'approved')
             ->orderByDesc('updated_at')
             ->orderByDesc('id')
-            ->first(['id', 'amount', 'method', 'updated_at'])
+            ->first(['id', 'amount', 'method', 'payment_number', 'transaction_id', 'approved_at', 'updated_at'])
         : null;
 
     $withdrawalApprovalKey = $latestApprovedWithdrawal
@@ -120,14 +120,33 @@
 .lebd-referral .lr-action-share {background:#079b70;}
 .lebd-referral .lr-approval-overlay[hidden] {display:none !important;}
 .lebd-referral .lr-approval-overlay {position:fixed;inset:0;display:grid;place-items:center;background:rgba(8,28,61,.52);z-index:100001;padding:16px;}
-.lebd-referral .lr-approval-box {width:min(100%,430px);background:white;border-radius:20px;border:1px solid #d6f1df;padding:25px 23px;text-align:center;box-shadow:0 24px 75px rgba(7,35,75,.23);}
-.lebd-referral .lr-approval-icon {width:60px;height:60px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:#dffaea;color:#06945c;font-size:27px;}
-.lebd-referral .lr-approval-box h2 {font-size:22px;color:#0b6348;margin:0 0 8px;font-weight:800;}
-.lebd-referral .lr-approval-box p {font-size:13px;color:#546a82;margin:0 0 12px;line-height:1.6;}
-.lebd-referral .lr-approved-amount {font-size:26px;color:#037a54;font-weight:800;padding:9px 12px;background:#edfcf4;border-radius:12px;margin-bottom:14px;}
-.lebd-referral .lr-approval-buttons {display:flex;justify-content:center;flex-wrap:wrap;gap:8px;}
-.lebd-referral .lr-approval-buttons button,.lebd-referral .lr-approval-buttons a {border:0;border-radius:10px;padding:10px 17px;background:#0d72e9;color:#fff;font-size:13px;font-weight:750;text-decoration:none;cursor:pointer;}
-.lebd-referral .lr-approval-buttons a {background:#ebf3ff;color:#125bae;}
+.lebd-referral .lr-approval-box {width:min(100%,650px);max-height:min(92vh,900px);overflow-y:auto;background:#fff;border-radius:28px;border:1.5px solid #2fd477;padding:34px 36px 30px;text-align:center;box-shadow:0 24px 75px rgba(7,35,75,.23);}
+.lebd-referral .lr-approval-icon {width:82px;height:82px;border-radius:50%;margin:0 auto 17px;display:grid;place-items:center;background:#dffaea;color:#06945c;font-size:37px;}
+.lebd-referral .lr-approval-box h2 {font-size:clamp(21px,3vw,31px);color:#075d3d;margin:0 0 9px;font-weight:850;line-height:1.25;}
+.lebd-referral .lr-approval-box p {font-size:15px;color:#52677f;margin:0 0 22px;line-height:1.6;}
+.lebd-referral .lr-approved-amount {font-size:clamp(27px,4vw,40px);color:#006b43;font-weight:850;padding:17px 14px;background:#e9faef;border-radius:15px;margin-bottom:22px;}
+.lebd-referral .lr-approval-buttons {display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:22px;}
+.lebd-referral .lr-approval-buttons button,.lebd-referral .lr-approval-buttons a {border:0;border-radius:13px;padding:14px 20px;background:#075bd7;color:#fff;font-size:15px;font-weight:750;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:52px;}
+.lebd-referral .lr-approval-buttons a {background:#e8f1ff;color:#0754bb;}
+.lebd-referral .lr-payment-details {border:1.5px dashed #c9dbe8;background:#fbfdff;border-radius:15px;padding:7px 18px;text-align:left;}
+.lebd-referral .lr-payment-detail-row {display:grid;grid-template-columns:34px minmax(0,1fr) minmax(130px,auto);align-items:center;gap:12px;padding:15px 0;}
+.lebd-referral .lr-payment-detail-row + .lr-payment-detail-row {border-top:1px solid #dce7f0;}
+.lebd-referral .lr-payment-detail-icon {color:#078d59;font-size:21px;text-align:center;}
+.lebd-referral .lr-payment-detail-label {font-size:15px;color:#344b68;font-weight:650;}
+.lebd-referral .lr-payment-detail-row strong {font-size:17px;color:#075f40;font-weight:850;overflow-wrap:anywhere;text-align:left;}
+.lebd-referral .lr-approval-date {font-size:12px;color:#718198;margin-top:14px;}
+@media(max-width:560px){
+ .lebd-referral .lr-approval-box {padding:25px 17px 20px;border-radius:21px;}
+ .lebd-referral .lr-approval-icon {width:66px;height:66px;font-size:30px;margin-bottom:13px;}
+ .lebd-referral .lr-approval-box p {font-size:12px;margin-bottom:16px;}
+ .lebd-referral .lr-approved-amount {font-size:29px;padding:13px 10px;margin-bottom:16px;}
+ .lebd-referral .lr-payment-details {padding:5px 12px;}
+ .lebd-referral .lr-payment-detail-row {grid-template-columns:27px minmax(0,1fr);gap:7px;padding:12px 0;}
+ .lebd-referral .lr-payment-detail-label {font-size:12px;}
+ .lebd-referral .lr-payment-detail-row strong {grid-column:2;font-size:15px;}
+ .lebd-referral .lr-approval-buttons {gap:8px;margin-top:17px;}
+ .lebd-referral .lr-approval-buttons button,.lebd-referral .lr-approval-buttons a {width:100%;font-size:13px;min-height:46px;padding:11px 12px;}
+}
 
 .lebd-referral .lr-empty { background:#f5f9ff; border:1px dashed #bdd5f3; border-radius:12px; padding:26px 12px; font-size:13px; text-align:center; color:#536986; }
 .lebd-referral .lr-details-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
@@ -379,17 +398,41 @@
       <a class="lr-history" href="{{ route('student.referral.history') }}"><span><i class="fa-solid fa-clock-rotate-left"></i> Transaction History</span><i class="fa-solid fa-chevron-right"></i></a>
     </section>
   </div>
-  {{-- New approval -> show once in this browser after visiting Referral Page. --}}
+  {{-- Approved withdrawal notice: updated design, shown once for each approved request. --}}
   @if($latestApprovedWithdrawal)
     <div class="lr-approval-overlay" id="lrApprovalNotice" data-approval-key="{{ $withdrawalApprovalKey }}" hidden>
-      <div class="lr-approval-box" role="dialog" aria-modal="true" aria-labelledby="lrApprovalTitle" aria-describedby="lrApprovalDesc">
-        <div class="lr-approval-icon"><i class="fa-solid fa-circle-check"></i></div>
-        <h2 id="lrApprovalTitle">Your Transaction Approved!</h2>
-        <p id="lrApprovalDesc">আপনার Withdrawal Request অনুমোদিত হয়েছে।</p>
-        <div class="lr-approved-amount">৳ {{ number_format((float) $latestApprovedWithdrawal->amount, 2) }}</div>
-        <div class="lr-approval-buttons">
-          <button type="button" data-lr-approval-close>ঠিক আছে</button>
-          <a href="{{ route('student.referral.history') }}">Transaction History</a>
+      <div class="lr-approval-box lr-approval-box-new" role="dialog" aria-modal="true" aria-labelledby="lrApprovalTitle" aria-describedby="lrApprovalDesc">
+        <div class="lr-approval-icon lr-approval-icon-new"><i class="fa-solid fa-check"></i></div>
+        <h2 id="lrApprovalTitle">Your Withdrawal Request Approved!</h2>
+        <p id="lrApprovalDesc">আপনার Withdrawal Request সফলভাবে অনুমোদিত হয়েছে এবং পেমেন্টের তথ্য নিচে দেওয়া হলো।</p>
+
+        <div class="lr-approved-amount lr-approved-amount-new">
+          ৳ {{ number_format((float) $latestApprovedWithdrawal->amount, 2) }}
+        </div>
+
+        <div class="lr-payment-details">
+          <div class="lr-payment-detail-row">
+            <span class="lr-payment-detail-icon"><i class="fa-solid fa-wallet"></i></span>
+            <span class="lr-payment-detail-label">Payment To (Account Number)</span>
+            <strong>{{ $latestApprovedWithdrawal->payment_number ?: '—' }}</strong>
+          </div>
+          <div class="lr-payment-detail-row">
+            <span class="lr-payment-detail-icon"><i class="fa-solid fa-arrow-right-arrow-left"></i></span>
+            <span class="lr-payment-detail-label">Transaction ID</span>
+            <strong>{{ $latestApprovedWithdrawal->transaction_id ?: '—' }}</strong>
+          </div>
+        </div>
+
+        <div class="lr-approval-date">
+          Approval Date:
+          {{ $latestApprovedWithdrawal->approved_at
+              ? \Illuminate\Support\Carbon::parse($latestApprovedWithdrawal->approved_at)->format('d M Y, h:i A')
+              : '—' }}
+        </div>
+
+        <div class="lr-approval-buttons lr-approval-buttons-new">
+          <button type="button" data-lr-approval-close><i class="fa-solid fa-house"></i> Back to Dashboard</button>
+          <a href="{{ route('student.referral.history') }}"><i class="fa-regular fa-file-lines"></i> Transaction History</a>
         </div>
       </div>
     </div>

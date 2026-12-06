@@ -1,7 +1,7 @@
 <?php
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RoutineDerivedExamController;
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth','lebd.role-access'])->group(function () {
     Route::get('routine/{id}/derived-items', [RoutineDerivedExamController::class,'index'])->whereNumber('id')->name('routine.derived.list');
     Route::post('routine/{id}/derived-items/{type}', [RoutineDerivedExamController::class,'store'])->whereNumber('id')->whereIn('type',['revision','model'])->name('routine.derived.store');
     Route::get('routine/derived-item/{id}/edit', [RoutineDerivedExamController::class,'edit'])->whereNumber('id')->name('routine.derived.edit');

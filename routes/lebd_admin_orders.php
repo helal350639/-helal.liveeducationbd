@@ -5,7 +5,7 @@ use App\Http\Controllers\Admin\LebdOrdersDashboardController;
 use App\Http\Controllers\Admin\McqStudyOrdersController;
 use App\Http\Middleware\PremiumClass\PremiumClassAdminOnly;
 
-Route::middleware(['auth', PremiumClassAdminOnly::class])
+Route::middleware(['auth','lebd.role-access', PremiumClassAdminOnly::class])
     ->prefix('admin/lebd-orders')->name('admin.lebd-orders.')->group(function () {
         Route::get('/',[LebdOrdersDashboardController::class,'index'])->name('index');
         Route::get('/overview',[\App\Http\Controllers\Admin\LebdOrdersOverviewController::class,'index'])->name('overview');
@@ -21,7 +21,7 @@ Route::middleware(['auth', PremiumClassAdminOnly::class])
 
 // Existing MCQ views/navigation expect admin.lebd.mcq-orders.* (not admin.lebd-orders.*).
 // Keep the existing admin-only middleware and URL prefix, but set the matching name prefix.
-Route::middleware(['auth', PremiumClassAdminOnly::class])
+Route::middleware(['auth','lebd.role-access', PremiumClassAdminOnly::class])
     ->prefix('admin/lebd-orders')->name('admin.lebd.mcq-orders.')->group(function () {
         Route::get('/mcq', [McqStudyOrdersController::class, 'index'])->name('index');
         Route::get('/mcq/{order}', [McqStudyOrdersController::class, 'show'])->whereNumber('order')->name('show');

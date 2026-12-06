@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Carbon\Carbon;
+use App\Services\AdminBalanceApprovalService;
 
 class CostController extends Controller
 {
@@ -25,12 +26,26 @@ class CostController extends Controller
 
     private function pageData(int $month, int $year): array
     {
-        $expenses = DB::table('admin_balance_costs')
-            ->whereYear('entry_at', $year)
-            ->whereMonth('entry_at', $month)
-            ->orderBy('entry_at', 'asc')
-            ->orderBy('id', 'asc')
-            ->get();
+        $ledgerQuery = DB::table('admin_balance_costs as c')
+            ->leftJoin('users as entry_admin', 'entry_admin.id', '=', 'c.created_by')
+            ->whereYear('c.entry_at', $year)
+            ->whereMonth('c.entry_at', $month)
+            ->orderBy('c.entry_at', 'asc')
+            ->orderBy('c.id', 'asc')
+            ->select('c.*', 'entry_admin.name as entry_admin_name');
+
+        if (Schema::hasColumn('admin_balance_costs', 'approval_request_id')) {
+            $ledgerQuery->leftJoin('admin_balance_approval_requests as approval_request', 'approval_request.id', '=', 'c.approval_request_id')
+                ->addSelect('approval_request.status as approval_status', 'approval_request.applied_at as approval_time');
+        } else {
+            $ledgerQuery->addSelect(DB::raw("'approved' as approval_status"), 'c.created_at as approval_time');
+        }
+
+        if (!Schema::hasColumn('admin_balance_costs', 'transaction_id')) {
+            $ledgerQuery->addSelect(DB::raw("CONCAT('LEGACY-COST-', LPAD(c.id, 8, '0')) as transaction_id"));
+        }
+
+        $expenses = $ledgerQuery->get();
 
         $now = Carbon::now('Asia/Dhaka');
 
@@ -38,6 +53,7 @@ class CostController extends Controller
             'section' => 'Cost',
             'sectionBn' => 'ব্যয় হিসাব',
             'expenses' => $expenses,
+            'pendingRequests' => DB::table('admin_balance_approval_requests')->where('request_type', 'cost')->where('status', 'pending')->where('submitted_by', Auth::id())->orderByDesc('id')->get(),
             'monthlyTotal' => (float) DB::table('admin_balance_costs')
                 ->whereYear('entry_at', $year)
                 ->whereMonth('entry_at', $month)
@@ -125,20 +141,16 @@ class CostController extends Controller
             }
         }
 
-        DB::transaction(function () use ($validated) {
-            foreach ($validated['entries'] as $entry) {
-                DB::table('admin_balance_costs')->insert([
-                    'entry_at' => Carbon::parse($entry['entry_at'], 'Asia/Dhaka')
-                        ->timezone('Asia/Dhaka')->format('Y-m-d H:i:s'),
-                    'expense_head' => trim($entry['expense_head']),
-                    'other_description' => null,
-                    'amount' => $entry['amount'],
-                    'created_by' => Auth::id(),
-                    'created_at' => Carbon::now('Asia/Dhaka'),
-                    'updated_at' => Carbon::now('Asia/Dhaka'),
-                ]);
-            }
-        });
+        $rows = array_map(function ($entry) {
+            return [
+                'entry_at' => Carbon::parse($entry['entry_at'], 'Asia/Dhaka')->timezone('Asia/Dhaka')->format('Y-m-d H:i:s'),
+                'expense_head' => trim($entry['expense_head']),
+                'other_description' => null,
+                'amount' => $entry['amount'],
+                'created_by' => Auth::id(),
+            ];
+        }, $validated['entries']);
+        AdminBalanceApprovalService::submit('cost', 'create', ['entries' => $rows]);
 
         $firstEntry = $validated['entries'][0];
         $savedAt = Carbon::parse($firstEntry['entry_at'], 'Asia/Dhaka');
@@ -175,13 +187,14 @@ class CostController extends Controller
 
         $date = Carbon::parse($validated['entry_at'], 'Asia/Dhaka');
 
-        DB::table('admin_balance_costs')->where('id', $id)->update([
+        $payload = [
             'entry_at' => $date->timezone('Asia/Dhaka')->format('Y-m-d H:i:s'),
             'expense_head' => trim($validated['expense_head']),
             'other_description' => null,
             'amount' => $validated['amount'],
-            'updated_at' => Carbon::now('Asia/Dhaka'),
-        ]);
+        ];
+        AdminBalanceApprovalService::submit('cost', 'update', $payload, (int)$id, (array)$expense);
+
 
         $now = Carbon::now('Asia/Dhaka');
         $targetRoute = ($date->month === $now->month && $date->year === $now->year)
@@ -201,7 +214,7 @@ class CostController extends Controller
 
         $date = Carbon::parse($expense->entry_at, 'Asia/Dhaka');
 
-        DB::table('admin_balance_costs')->where('id', $id)->delete();
+        AdminBalanceApprovalService::submit('cost', 'delete', [], (int)$id, (array)$expense);
 
         $now = Carbon::now('Asia/Dhaka');
         $targetRoute = ($date->month === $now->month && $date->year === $now->year)

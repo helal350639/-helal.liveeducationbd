@@ -624,7 +624,9 @@ $batches = $batchQuery
 
   {
 
-      $circular = Circular::findOrFail($id);
+      $circular = Circular::with(['updates' => function ($query) {
+          $query->where('status', 'Published')->orderByDesc('published_at')->orderByDesc('id');
+      }])->findOrFail($id);
 
       return view('homepage.circular-read', compact('circular'));
 

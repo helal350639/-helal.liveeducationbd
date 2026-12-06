@@ -12,7 +12,40 @@ class WithdrawController extends Controller
     public function create() {
         $student = auth('student')->user();
         abort_unless($student, 401);
-        return view('student-panel.withdraw', compact('student'));
+        $approvedWithdrawalNotice = WithdrawRequest::query()
+            ->where('student_id', $student->id)
+            ->whereRaw('LOWER(status) = ?', ['approved'])
+            // Do not show an approval popup until the admin has saved both payment references.
+            // This keeps incomplete legacy approvals from being marked as seen by the student.
+            ->whereNotNull('payment_number')
+            ->where('payment_number', '<>', '')
+            ->whereNotNull('transaction_id')
+            ->where('transaction_id', '<>', '')
+            ->whereNull('student_notified_at')
+            ->orderByRaw('COALESCE(approved_at, updated_at, created_at) DESC')
+            ->latest('id')
+            ->first();
+
+        return view('student-panel.withdraw', compact('student', 'approvedWithdrawalNotice'));
+    }
+
+    public function markNoticeSeen(Request $request, $id)
+    {
+        $student = auth('student')->user();
+        abort_unless($student, 401);
+
+        $withdrawal = WithdrawRequest::query()
+            ->whereKey($id)
+            ->where('student_id', $student->id)
+            ->whereRaw('LOWER(status) = ?', ['approved'])
+            ->firstOrFail();
+
+        if (empty($withdrawal->student_notified_at)) {
+            $withdrawal->student_notified_at = now();
+            $withdrawal->save();
+        }
+
+        return redirect()->route('student.withdraw')->with('success_notice_seen', true);
     }
 
     public function store(Request $request, LebdReferralWallet $wallet) {

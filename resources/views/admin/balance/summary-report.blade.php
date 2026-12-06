@@ -146,9 +146,10 @@
             </tfoot>
         </table>
 
-        <div class="summary-signatures">
-            <div class="summary-sign-block"><span></span><strong>প্রস্তুতকারীর স্বাক্ষর</strong></div>
-            <div class="summary-sign-block"><span></span><strong>অনুমোদনকারীর স্বাক্ষর</strong></div>
+        <div class="summary-signatures summary-three-signatures">
+            <div class="summary-sign-block"><span></span><strong>মোঃ জুয়েল মিয়া</strong><small>Founder</small><small>LiveEducationBD</small></div>
+            <div class="summary-sign-block"><span></span><strong>মোঃ মনিরুজ্জামান প্রান্ত</strong><small>Founder</small><small>LiveEducationBD</small></div>
+            <div class="summary-sign-block"><span></span><strong>মোঃ হেলাল হোসেন</strong><small>Founder</small><small>LiveEducationBD</small></div>
         </div>
         <footer class="summary-paper-footer">
             <span>LiveEducationBD — {{ $reportTitle }}</span>
@@ -178,7 +179,7 @@
 .summary-signatures{display:flex;justify-content:space-between;margin-top:58px;gap:35px;page-break-inside:avoid;break-inside:avoid}
 .summary-sign-block{width:185px;text-align:center;display:flex;flex-direction:column;align-items:stretch}
 .summary-sign-block span{height:1px;background:#344054;margin-bottom:9px}
-.summary-sign-block strong{font-weight:400;white-space:nowrap;font-size:11px}
+.summary-sign-block strong{font-weight:600;white-space:nowrap;font-size:11px}.summary-three-signatures .summary-sign-block{flex:1;width:auto}.summary-three-signatures .summary-sign-block small{font-size:9px;line-height:1.3}
 .summary-paper-footer{display:flex;justify-content:space-between;border-top:1px solid #d7dde5;margin-top:35px;padding-top:7px;color:#68788e;font-size:9px}
 @page{size:A4 portrait;margin:0}
 @media print{

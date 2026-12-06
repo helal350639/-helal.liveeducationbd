@@ -27,4 +27,9 @@ class Circular extends Model
   {
     return $this->belongsToMany(CircularType::class);
   }
+
+  public function updates()
+  {
+    return $this->hasMany(CircularUpdate::class)->orderByDesc('published_at')->orderByDesc('id');
+  }
 }

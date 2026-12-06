@@ -9,7 +9,7 @@
     $lebdDepartmentBooks = $lebdHomeBookCategories->where('kind', 'department');
     $lebdNonDepartmentBooks = $lebdHomeBookCategories->where('kind', 'non-department');
 @endphp
-<link rel="stylesheet" href="{{ asset('web/css/lebd-home-ebook.css') }}">
+<link rel="stylesheet" href="{{ asset('web/css/lebd-home-ebook.css') }}?v=20261206-4">
 <div class="lebd-ebook-home" aria-label="E-Book and PDF categories">
     @include('homepage.partials.ebook.department', ['ebookCategories' => $lebdDepartmentBooks])
     @include('homepage.partials.ebook.non-department', ['ebookCategories' => $lebdNonDepartmentBooks])

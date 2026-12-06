@@ -14,7 +14,7 @@
 <label for="show_in_exam_section"><input type="checkbox" name="show_in_exam_section" id="show_in_exam_section" value="1" {{old('show_in_exam_section',$course->show_in_exam_section ?? 0)?'checked':''}}> Exam Section</label>
 </div></div>
 @include('layouts.courses.partials.recruitment-logo-picker')
-<div class="col-md-12"><div class="form-group"><label for="banner">Replace Banner (optional)</label><input type="file" accept="image/jpeg,image/png,image/webp" class="form-control" name="banner" id="banner"><p class="help-block">পুরোনো Banner থাকবে; নতুন Banner Upload করলে শুধু তখনই বদলাবে।</p>
+<div class="col-md-12"><div class="form-group"><label for="banner">Replace Banner (optional)</label><input type="file" accept="image/jpeg,image/png,image/webp" class="form-control" name="banner" id="banner"><p class="help-block">পুরোনো Banner থাকবে; নতুন Banner Upload করলে শুধু তখনই বদলাবে। প্রস্তাবিত ছবি: 1280×720 px (16:9); পুরো ছবি crop ছাড়া দেখানো হবে।</p>
 @if($course->banner)<img src="{{ preg_match('/^https?:\/\//i',$course->banner) ? $course->banner : asset(ltrim($course->banner,'/')) }}" style="max-width:160px;max-height:120px;object-fit:contain" alt="Current banner">@endif
 </div></div>
 </div><div class="box-footer"><button type="submit" class="btn btn-primary pull-right"><i class="fa fa-save"></i> Save</button></div></form>

@@ -8,7 +8,7 @@ Route::prefix('lebd-live-chat')->name('lebd.chat.')->group(function () {
     Route::get('messages', [LiveChatVisitorController::class, 'messages'])->name('messages');
     Route::post('send', [LiveChatVisitorController::class, 'send'])->middleware('throttle:30,1')->name('send');
 });
-Route::middleware('auth')->prefix('admin/live-chat')->name('admin.live-chat.')->group(function () {
+Route::middleware(['auth','lebd.role-access'])->prefix('admin/live-chat')->name('admin.live-chat.')->group(function () {
     Route::get('/', [LiveChatAdminController::class, 'index'])->name('index');
     Route::get('conversations', [LiveChatAdminController::class, 'conversations'])->name('conversations');
     Route::get('{conversation}/messages', [LiveChatAdminController::class, 'messages'])->name('messages');

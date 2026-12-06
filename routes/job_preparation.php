@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MCQJobPreparation\JobPreparationController as JobPrep;
 
-Route::middleware(['auth'])->prefix('admin/job-preparation')->name('admin.job-preparation.')->group(function () {
+Route::middleware(['auth','lebd.role-access'])->prefix('admin/job-preparation')->name('admin.job-preparation.')->group(function () {
     Route::get('/{kind}', [JobPrep::class, 'categories'])->name('categories');
     Route::get('/{kind}/subjects/create', [JobPrep::class, 'createSubjectGlobal'])->name('subjects.create-global');
     Route::post('/{kind}/subjects/create', [JobPrep::class, 'storeSubjectGlobal'])->name('subjects.store-global');

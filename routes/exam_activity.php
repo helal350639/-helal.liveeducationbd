@@ -5,7 +5,7 @@ use App\Http\Controllers\Admin\ExamActivity\AutoExamOverviewController;
 use App\Http\Controllers\Admin\ExamActivity\StudyQuestionPdfController;
 
 // LEBD-05: Admin Exam Activity Routes
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth','lebd.role-access'])->group(function () {
 
     // Existing Auto Exams — DO NOT CHANGE
     Route::get(

@@ -112,6 +112,9 @@ if($complains)
       <!-- sidebar menu: : style can be found in sidebar.less -->
       <br>
       <ul class="sidebar-menu" data-widget="tree">
+        @if($user && $user->hasAnyRole(['Editor', 'Sales']))
+          @include('layouts.partials.editor-sales-sidebar')
+        @else
         {{-- <li class="header">MAIN NAVIGATION</li> --}}
         {{-- LEBD - Admin Dashboard submenu --}}
         @php
@@ -193,6 +196,18 @@ if($complains)
                 <li class="{{ request()->routeIs('admin.balance.cost') ? 'active' : '' }}">
                     <a href="{{ route('admin.balance.cost') }}"><i class="fa fa-arrow-down text-red"></i> Cost</a>
                 </li>
+                <li class="{{ request()->routeIs('admin.balance.approvals.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.balance.approvals.index') }}">
+                        <i class="fa fa-check-circle text-yellow"></i> Approval
+                    </a>
+                </li>
+                @if(Auth::check() && Auth::user()->hasRole('SuperAdmin'))
+                    <li class="{{ request()->routeIs('admin.balance.approvals.settings') ? 'active' : '' }}">
+                        <a href="{{ route('admin.balance.approvals.settings') }}">
+                            <i class="fa fa-users text-aqua"></i> Approval Settings
+                        </a>
+                    </li>
+                @endif
                 <li class="{{ request()->routeIs('admin.balance.summary') ? 'active' : '' }}">
                     <a href="{{ route('admin.balance.summary') }}"><i class="fa fa-bar-chart"></i> Summary</a>
                 </li>
@@ -645,7 +660,7 @@ if($complains)
           </ul>
         </li>
         @endif --}}
-        @if(Auth::user()->authorizeRoles(['SuperAdmin']))
+        @if(Auth::user()->authorizeRoles(['SuperAdmin', 'Admin']))
         <li class="treeview">
           <a href="#">
             <i class="fa fa-user-secret"></i> <span>Admins</span>
@@ -747,6 +762,13 @@ if($complains)
             </li>
           </ul>
         </li>
+        @if($user && $user->hasAnyRole(['Admin', 'SuperAdmin']) && \Illuminate\Support\Facades\Route::has('admin.approvals.index'))
+          <li class="{{ request()->routeIs('admin.approvals.*') ? 'active' : '' }}"><a href="{{ route('admin.approvals.index') }}"><i class="fa fa-check-square-o"></i> <span>Approval Requests</span></a></li>
+        @endif
+        @endif
+        @if($user && $user->status === 'Active' && $user->hasAnyRole(['Admin','SuperAdmin']) && \Illuminate\Support\Facades\Route::has('admin.ai-agent.index'))
+          <li><a href="{{ route('admin.ai-agent.index') }}"><i class="fa fa-magic"></i> <span>AI Agent</span></a></li>
+        @endif
 </ul>
       {{-- LEBD: Keep the admin sidebar in the approved order; do not alter routes or submenu items. --}}
       <script>
@@ -757,6 +779,7 @@ if($complains)
 
           var order = [
               'Dashboard',
+              'AI Agent',
               'Admin Balance',
               'Live Chat',
               'Orders',

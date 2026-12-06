@@ -76,3 +76,103 @@
  .lebd-ebook-home .lebd-ebook-card{min-height:90px}
  .lebd-ebook-home .lebd-ebook-heading h2{font-size:12px}
 }
+
+/* =========================================================
+   LEBD PREMIUM 3D HOMEPAGE REFRESH — VISUAL ONLY
+   Scope: E-Book headings and category buttons only.
+   No layout data, links, routes, or purchase logic changed.
+========================================================= */
+.lebd-ebook-home .lebd-ebook-group{
+  border:1px solid #d7e5fb;
+  border-radius:18px;
+  box-shadow:0 9px 22px rgba(16,55,112,.13),inset 0 1px 0 rgba(255,255,255,.95);
+  background:linear-gradient(180deg,#fff 0%,#f8fbff 100%);
+}
+.lebd-ebook-home .lebd-ebook-header{
+  min-height:58px;
+  padding:9px 16px;
+  border-radius:0;
+  box-shadow:inset 0 -2px 0 rgba(255,255,255,.22);
+}
+.lebd-ebook-home .lebd-ebook-header-department{
+  background:linear-gradient(115deg,#0647ad 0%,#0878ed 58%,#1555c5 100%);
+}
+.lebd-ebook-home .lebd-ebook-header-general{
+  background:linear-gradient(115deg,#4a08a8 0%,#7426d3 58%,#4c0da7 100%);
+}
+.lebd-ebook-home .lebd-ebook-heading-icon{
+  width:38px;height:38px;border-radius:13px;
+  background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.12));
+  box-shadow:0 4px 10px rgba(0,0,0,.13),inset 0 1px 1px rgba(255,255,255,.35);
+}
+.lebd-ebook-home .lebd-ebook-heading h2{font-size:16px;font-weight:900;letter-spacing:.1px}
+.lebd-ebook-home .lebd-ebook-heading p{font-size:11px;font-weight:600;opacity:.94}
+.lebd-ebook-home .lebd-ebook-see-all{
+  min-height:31px;padding:6px 13px;border:1px solid rgba(255,255,255,.8);
+  border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07));
+  box-shadow:0 3px 8px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.35);
+  font-weight:850;
+}
+.lebd-ebook-home .lebd-ebook-grid{background:linear-gradient(180deg,#f5f9ff 0%,#fff 100%)}
+.lebd-ebook-home .lebd-ebook-card{
+  min-height:112px;padding:12px 7px;gap:8px;border-radius:15px;
+  border:1px solid #d7e5fb;
+  background:linear-gradient(150deg,#fff 0%,#edf4ff 72%,#e4efff 100%);
+  box-shadow:0 5px 0 #c4d8f4,0 8px 14px rgba(21,68,133,.14),inset 0 1px 0 #fff;
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.lebd-ebook-home .lebd-ebook-card:hover,.lebd-ebook-home .lebd-ebook-card:focus-visible{
+  transform:translateY(-3px);
+  box-shadow:0 7px 0 #b8d0f1,0 12px 18px rgba(21,68,133,.18),inset 0 1px 0 #fff;
+  outline:2px solid rgba(32,119,232,.2);outline-offset:1px;
+}
+.lebd-ebook-home .lebd-ebook-icon-circle{
+  width:39px;height:39px;border-radius:12px;
+  background:linear-gradient(145deg,#fff,#e4efff);
+  box-shadow:0 3px 7px rgba(28,77,145,.12),inset 0 1px 0 #fff;
+  font-size:21px;
+}
+.lebd-ebook-home .lebd-ebook-card-name{font-size:12px;font-weight:900;color:#102b59!important}
+@media(max-width:720px){
+  .lebd-ebook-home .lebd-ebook-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:10px}
+  .lebd-ebook-home .lebd-ebook-card{min-height:94px;padding:9px 5px;gap:6px}
+}
+@media(max-width:440px){
+  .lebd-ebook-home .lebd-ebook-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lebd-ebook-home .lebd-ebook-card{min-height:88px;border-radius:12px}
+  .lebd-ebook-home .lebd-ebook-icon-circle{width:34px;height:34px;font-size:18px}
+  .lebd-ebook-home .lebd-ebook-card-name{font-size:10px}
+  .lebd-ebook-home .lebd-ebook-heading h2{font-size:12px}
+  .lebd-ebook-home .lebd-ebook-see-all{font-size:10px;padding:5px 8px}
+}
+
+
+/* v32 — Match E-Book typography to the MCQ Study card typography.
+   Typography-only adjustment: preserve card geometry, links, routes and logic. */
+.lebd-ebook-home .lebd-ebook-heading h2{
+  font-size:20px;
+  font-weight:900;
+  line-height:1.12;
+}
+.lebd-ebook-home .lebd-ebook-heading p{
+  font-size:12px;
+  font-weight:700;
+}
+.lebd-ebook-home .lebd-ebook-card-name{
+  font-size:25px;
+  font-weight:800;
+  line-height:1.12;
+}
+.lebd-ebook-home .lebd-ebook-icon-circle{
+  font-size:25px;
+}
+@media(max-width:720px){
+  .lebd-ebook-home .lebd-ebook-heading h2{font-size:18px}
+  .lebd-ebook-home .lebd-ebook-heading p{font-size:11px}
+  .lebd-ebook-home .lebd-ebook-card-name{font-size:16px}
+  .lebd-ebook-home .lebd-ebook-icon-circle{font-size:22px}
+}
+@media(max-width:440px){
+  .lebd-ebook-home .lebd-ebook-heading h2{font-size:17px}
+  .lebd-ebook-home .lebd-ebook-card-name{font-size:16px}
+}

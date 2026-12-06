@@ -6,7 +6,7 @@ use App\Http\Controllers\Admin\RoutineAutoQuestion\ExamDepartmentDetailsControll
 use App\Http\Controllers\Admin\RoutineAutoQuestion\ExamSettingsViewController;
 use App\Http\Controllers\Admin\RoutineAutoQuestion\RoutineQuestionBuilderController;
 
-Route::middleware(['web','auth'])->prefix('admin/routine-auto-question')
+Route::middleware(['web','auth','lebd.role-access'])->prefix('admin/routine-auto-question')
     ->name('admin.routine-auto-question.')->group(function () {
         Route::get('/', [AutoQuestionController::class, 'index'])->name('index');
         Route::get('/course/{courseId}', [AutoQuestionController::class, 'course'])->name('course');

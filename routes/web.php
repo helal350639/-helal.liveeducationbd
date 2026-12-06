@@ -196,6 +196,8 @@ Route::middleware('auth:student')->group(function()
       Route::get('/referral', [StudentReferralController::class, 'index'])->name('students.referral');
       Route::get('/withdraw',[WithdrawController::class,'create'])->name('student.withdraw');
       Route::post('/withdraw',[WithdrawController::class,'store'])->name('student.withdraw.store');
+       Route::post('/withdraw/notice/{id}/seen', [WithdrawController::class, 'markNoticeSeen'])
+           ->whereNumber('id')->name('student.withdraw.notice.seen');
       Route::get('/referral-history',[\App\Http\Controllers\StudentReferralController::class,'history'])->name('student.referral.history');
     });
     });
@@ -299,6 +301,18 @@ Route::middleware('auth:student')->get('/students/exam-info/{paper}', function (
     ->name('students.exam.info');
 Route::middleware(['auth'])->group(function()
 {
+  // Government recruitment source monitoring (admin-only area).
+  Route::get('circular-sources', [\App\Http\Controllers\CircularSourceCtrl::class, 'index'])->name('circular.sources.index');
+  Route::get('circular-sources/create', [\App\Http\Controllers\CircularSourceCtrl::class, 'create'])->name('circular.sources.create');
+  Route::post('circular-sources', [\App\Http\Controllers\CircularSourceCtrl::class, 'store'])->name('circular.sources.store');
+  Route::get('circular-sources/items', [\App\Http\Controllers\CircularSourceCtrl::class, 'items'])->name('circular.sources.items');
+  Route::get('circular-sources/items/{id}/review', [\App\Http\Controllers\CircularSourceCtrl::class, 'review'])->whereNumber('id')->name('circular.sources.review');
+  Route::post('circular-sources/items/{id}/publish', [\App\Http\Controllers\CircularSourceCtrl::class, 'publish'])->whereNumber('id')->name('circular.sources.publish');
+  Route::post('circular-sources/items/{id}/reject', [\App\Http\Controllers\CircularSourceCtrl::class, 'reject'])->whereNumber('id')->name('circular.sources.reject');
+  Route::post('circular-sources/{id}/check', [\App\Http\Controllers\CircularSourceCtrl::class, 'check'])->whereNumber('id')->name('circular.sources.check');
+  Route::get('circular-sources/{id}/edit', [\App\Http\Controllers\CircularSourceCtrl::class, 'edit'])->whereNumber('id')->name('circular.sources.edit');
+  Route::put('circular-sources/{id}', [\App\Http\Controllers\CircularSourceCtrl::class, 'update'])->whereNumber('id')->name('circular.sources.update');
+  Route::delete('circular-sources/{id}', [\App\Http\Controllers\CircularSourceCtrl::class, 'destroy'])->whereNumber('id')->name('circular.sources.destroy');
   // LEBD-05 Admin Balance: isolated routes for Income, Cost and Summary.
   Route::prefix('admin-balance')->name('admin.balance.')->group(function () {
       // Admin Invest: separate company investment ledger for Helal, Pranto and Juel Mia.
@@ -355,6 +369,18 @@ Route::middleware(['auth'])->group(function()
           ->name('summary.cost');
       Route::get('/summary/combine', [\App\Http\Controllers\Admin\SummaryController::class, 'combine'])
           ->name('summary.combine');
+
+      // Approval pages: register the names referenced by the Admin Balance menu.
+      Route::get('/approvals', [\App\Http\Controllers\Admin\AdminBalanceApprovalController::class, 'index'])
+          ->name('approvals.index');
+      Route::get('/approvals/settings', [\App\Http\Controllers\Admin\AdminBalanceApprovalController::class, 'settings'])
+          ->name('approvals.settings');
+      Route::post('/approvals/settings', [\App\Http\Controllers\Admin\AdminBalanceApprovalController::class, 'saveSettings'])
+          ->name('approvals.settings.save');
+      Route::get('/approvals/{id}', [\App\Http\Controllers\Admin\AdminBalanceApprovalController::class, 'show'])
+          ->whereNumber('id')->name('approvals.show');
+      Route::post('/approvals/{id}/decide', [\App\Http\Controllers\Admin\AdminBalanceApprovalController::class, 'decide'])
+          ->whereNumber('id')->name('approvals.decide');
   });
 
   Route::controller(HomeCtrl::class)->group(function(){
@@ -500,11 +526,23 @@ Route::get('daily-exam/{id}/edit', [DailyExamController::class, 'edit'])
     ->name('admin.daily-exam.edit');
 Route::put('daily-exam/{id}', [DailyExamController::class, 'update'])
     ->name('admin.daily-exam.update');
-    // Withdraw Management
-Route::get('withdraw-requests',
-[AdminWithdrawController::class,'index'])->name('admin.withdraw.index');
-Route::get('withdraw-approve/{id}',[AdminWithdrawController::class,'approve'])->name('admin.withdraw.approve');
-Route::get('withdraw-reject/{id}',[AdminWithdrawController::class,'reject'])->name('admin.withdraw.reject');
+    // Withdraw Management — approval is POST so payment references are submitted securely.
+Route::get('withdraw-requests', [AdminWithdrawController::class, 'index'])
+    ->name('admin.withdraw.index');
+Route::get('withdraw-requests/print', [AdminWithdrawController::class, 'printReport'])
+    ->name('admin.withdraw.print');
+Route::post('withdraw-approve/{id}', [AdminWithdrawController::class, 'approve'])
+    ->whereNumber('id')->name('admin.withdraw.approve');
+Route::post('withdraw-reject/{id}', [AdminWithdrawController::class, 'reject'])
+    ->whereNumber('id')->name('admin.withdraw.reject');
+Route::post('withdraw-payment-details/{id}', [AdminWithdrawController::class, 'updatePaymentDetails'])
+    ->whereNumber('id')->name('admin.withdraw.payment-details');
+// Compatibility alias required by the current Withdraw Requests Blade form.
+Route::post('withdraw-update-payment-details/{id}', [AdminWithdrawController::class, 'updatePaymentDetails'])
+    ->whereNumber('id')->name('admin.withdraw.update-payment-details');
+// Backward-compatible route name used by the Withdraw Requests payment form.
+Route::post('withdraw-payment-number/{id}', [AdminWithdrawController::class, 'updatePaymentDetails'])
+    ->whereNumber('id')->name('admin.withdraw.payment-number');
 /*
 |--------------------------------------------------------------------------
 | Question Management
@@ -573,6 +611,12 @@ Route::get('daily-exam/{id}',
     Route::post('email/routines/done', 'EmailCtrl@doneSelectingRoutines')->name('email.routines.done');
     Route::patch('email/{id}/active', 'EmailCtrl@toggleActive')->name('email.active');
     Route::resource('email', 'EmailCtrl');
+    Route::get('circular/{circular}/updates', [\App\Http\Controllers\CircularUpdateCtrl::class, 'index'])->whereNumber('circular')->name('circular.updates.index');
+    Route::get('circular/{circular}/updates/create', [\App\Http\Controllers\CircularUpdateCtrl::class, 'create'])->whereNumber('circular')->name('circular.updates.create');
+    Route::post('circular/{circular}/updates', [\App\Http\Controllers\CircularUpdateCtrl::class, 'store'])->whereNumber('circular')->name('circular.updates.store');
+    Route::get('circular/{circular}/updates/{update}/edit', [\App\Http\Controllers\CircularUpdateCtrl::class, 'edit'])->whereNumber('circular')->whereNumber('update')->name('circular.updates.edit');
+    Route::put('circular/{circular}/updates/{update}', [\App\Http\Controllers\CircularUpdateCtrl::class, 'update'])->whereNumber('circular')->whereNumber('update')->name('circular.updates.update');
+    Route::delete('circular/{circular}/updates/{update}', [\App\Http\Controllers\CircularUpdateCtrl::class, 'destroy'])->whereNumber('circular')->whereNumber('update')->name('circular.updates.destroy');
     Route::resource('circular-type', 'CircularTypeCtrl');
     Route::resource('circular', 'CircularCtrl');
     Route::resource('ad', 'AdCtrl');
@@ -1086,3 +1130,6 @@ require __DIR__.'/exam_activity.php';
 
 // LEBD Live Chat: visitor messaging and protected admin inbox.
 require __DIR__ . '/lebd_live_chat.php';
+
+// LEBD AI Agent v0.1.0
+require_once __DIR__ . '/ai-agent.php';

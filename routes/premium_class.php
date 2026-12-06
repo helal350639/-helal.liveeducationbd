@@ -5,7 +5,7 @@ use App\Http\Controllers\Admin\PremiumClass\PackageController;
 use App\Http\Middleware\PremiumClass\PremiumClassAdminOnly;
 
 // Include this route file ONCE from routes/web.php. Admin-only protection is mandatory.
-Route::middleware(['auth',PremiumClassAdminOnly::class])->prefix('admin')->group(function () {
+Route::middleware(['auth','lebd.role-access',PremiumClassAdminOnly::class])->prefix('admin')->group(function () {
     Route::prefix('premium-recordings')->name('admin.premium-recordings.')->group(function () {
         Route::get('/',[LebdPremiumRecordingController::class,'index'])->name('index');
         Route::post('/subjects',[LebdPremiumRecordingController::class,'storeSubject'])->name('subjects.store');
@@ -77,7 +77,7 @@ Route::post('/premium-recordings/video-complaints',
  [\App\Http\Controllers\Students\PremiumClass\VideoComplaintController::class,'store'])
  ->middleware(['auth:student','throttle:5,1'])->name('premium.recordings.complaints.store');
 // Admin review; use the SAME authorization middleware as existing Premium Recording management.
-Route::middleware(['auth',PremiumClassAdminOnly::class])->prefix('admin/premium-video-complaints')
+Route::middleware(['auth','lebd.role-access',PremiumClassAdminOnly::class])->prefix('admin/premium-video-complaints')
  ->name('admin.premium-video-complaints.')->group(function(){
   Route::get('/',[\App\Http\Controllers\Admin\PremiumClass\VideoComplaintController::class,'index'])->name('index');
   Route::patch('/{complaint}',[\App\Http\Controllers\Admin\PremiumClass\VideoComplaintController::class,'update'])

@@ -47,6 +47,14 @@
         #abc-print-area .abc-sheet th,#abc-print-area .abc-sheet td{padding:5px}
         .no-print{display:none!important}
     }
+
+.abc-three-signatures{display:flex!important;justify-content:space-between;gap:18px;margin:38px 0 12px;page-break-inside:avoid;break-inside:avoid}
+.abc-three-signatures>div{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;font-size:11px}
+.abc-three-signatures .abc-signature-line{width:85%;height:1px;background:#263b5a;margin-bottom:7px}
+.abc-three-signatures small{display:block;font-size:9px;line-height:1.35}
+.abc-sheet{font-size:10px;table-layout:fixed;width:100%}
+.abc-sheet th,.abc-sheet td{overflow-wrap:anywhere}
+@media print{.abc-three-signatures{display:flex!important}.abc-sheet{font-size:8px!important}}
 </style>
 
 <section class="content-header">
@@ -196,34 +204,42 @@
             <div class="abc-paper">
                 <div class="abc-paper-title">
                     <h2>LiveEducationBD</h2>
-                    <p>MONTHLY EXPENSE REGISTER / মাসিক ব্যয়ের হিসাব</p>
+                    <p>MONTHLY EXPENSE REGISTER</p>
                 </div>
                 <div class="abc-paper-meta">
-                    <div><strong>মাস ও বছর:</strong> {{ $monthLabel }}</div>
-                    <div><strong>প্রিন্টের তারিখ:</strong> {{ \Carbon\Carbon::now('Asia/Dhaka')->format('d-m-Y h:i A') }}</div>
+                    <div><strong>Month &amp; Year:</strong> {{ \Carbon\Carbon::createFromDate($selectedYear, $selectedMonth, 1)->format('F Y') }}</div>
+                    <div><strong>Printed On:</strong> {{ \Carbon\Carbon::now('Asia/Dhaka')->format('d-m-Y h:i A') }}</div>
                 </div>
                 <table class="abc-sheet">
                     <thead><tr>
-                        <th style="width:7%;">SL No.</th>
-                        <th style="width:23%;">তারিখ ও সময়</th>
-                        <th>ব্যয়ের বিবরণ</th>
-                        <th style="width:20%;">টাকার পরিমাণ (৳)</th>
-                        <th class="no-print" style="width:15%;">Action</th>
+                        <th style="width:6%;">SL No</th>
+                        <th style="width:15%;">Entry Name</th>
+                        <th style="width:24%;">Description</th>
+                        <th style="width:12%;">Approval Status</th>
+                        <th style="width:15%;">Entry Time</th>
+                        <th style="width:15%;">Approval Time</th>
+                        <th style="width:13%;">Amount (TK)</th>
+                        <th class="no-print" style="width:10%;">Action</th>
                     </tr></thead>
                     <tbody>
                     @forelse($expenses as $index => $expense)
+                        @php
+                            $status = strtolower((string)($expense->approval_status ?? 'approved'));
+                            $statusClass = $status === 'approved' ? 'label-success' : ($status === 'pending' ? 'label-warning' : 'label-danger');
+                        @endphp
                         <tr>
                             <td class="center">{{ $index + 1 }}</td>
-                            <td>{{ \Carbon\Carbon::parse($expense->entry_at, 'Asia/Dhaka')->timezone('Asia/Dhaka')->format('d-m-Y h:i A') }}</td>
-                            <td>
-                                {{ $expenseHeads[$expense->expense_head] ?? $expense->expense_head }}
-                            </td>
+                            <td>{{ $expense->entry_admin_name ?? ('User #'.$expense->created_by) }}</td>
+                            <td>{{ trim((string)($expense->expense_head ?? '') . (!empty($expense->other_description) ? ' — ' . $expense->other_description : '')) ?: '—' }}</td>
+                            <td><span class="label {{ $statusClass }}">{{ ucfirst($status) }}</span></td>
+                            <td>{{ $expense->entry_at ? \Carbon\Carbon::parse($expense->entry_at, 'Asia/Dhaka')->timezone('Asia/Dhaka')->format('d-m-Y h:i A') : '—' }}</td>
+                            <td>{{ $expense->approval_time ? \Carbon\Carbon::parse($expense->approval_time, 'Asia/Dhaka')->timezone('Asia/Dhaka')->format('d-m-Y h:i A') : '—' }}</td>
                             <td class="money">{{ number_format((float)$expense->amount, 2) }}</td>
                             <td class="no-print" style="white-space:nowrap;text-align:center;">
                                 <a href="{{ route('admin.balance.cost.edit', $expense->id) }}" class="abc-btn abc-btn-outline" style="padding:5px 8px;" title="Edit">
                                     <i class="fa fa-pencil"></i>
                                 </a>
-                                <form method="POST" action="{{ route('admin.balance.cost.destroy', $expense->id) }}" style="display:inline;" onsubmit="return confirm('এই ব্যয়ের এন্ট্রিটি স্থায়ীভাবে মুছে ফেলতে চান?');">
+                                <form method="POST" action="{{ route('admin.balance.cost.destroy', $expense->id) }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to submit an approval request to delete this entry?');">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="abc-btn abc-btn-remove" style="padding:5px 8px;" title="Delete">
@@ -233,12 +249,16 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="abc-sheet-empty">এই মাসে এখনো কোনো ব্যয়ের এন্ট্রি নেই।</td></tr>
+                        <tr><td colspan="8" class="abc-sheet-empty">No expense entries found for this month.</td></tr>
                     @endforelse
                     </tbody>
-                    <tfoot><tr><th colspan="3" style="text-align:right;">সর্বমোট ব্যয়</th><th class="money">৳ {{ number_format($monthlyTotal, 2) }}</th><th class="no-print"></th></tr></tfoot>
+                    <tfoot><tr><th colspan="6" style="text-align:right;">Grand Total Expense</th><th class="money">TK {{ number_format($monthlyTotal, 2) }}</th><th class="no-print"></th></tr></tfoot>
                 </table>
-                <div class="abc-paper-sign"><span>প্রস্তুতকারীর স্বাক্ষর</span><span>অনুমোদনকারীর স্বাক্ষর</span></div>
+                <div class="abc-paper-sign abc-three-signatures">
+                    <div><div class="abc-signature-line"></div><strong>মোঃ জুয়েল মিয়া</strong><small>Founder</small><small>LiveEducationBD</small></div>
+                    <div><div class="abc-signature-line"></div><strong>মোঃ মনিরুজ্জামান প্রান্ত</strong><small>Founder</small><small>LiveEducationBD</small></div>
+                    <div><div class="abc-signature-line"></div><strong>মোঃ হেলাল হোসেন</strong><small>Founder</small><small>LiveEducationBD</small></div>
+                </div>
             </div>
         </div>
     </div>
@@ -318,4 +338,9 @@
     container.querySelectorAll('[data-entry-row]').forEach(bindRow);updateRemoveButtons();
 })();
 </script>
+
+<div class="box box-warning"><div class="box-header with-border"><h3 class="box-title">Pending ব্যয় Approval Requests</h3><span class="label label-warning">{{ $pendingRequests->count() }} Pending</span></div><div class="box-body table-responsive"><table class="table table-bordered table-striped"><thead><tr><th>Request ID</th><th>Date</th><th>Category</th><th>Amount (৳)</th><th>Status</th><th>Details</th></tr></thead><tbody>
+@forelse($pendingRequests as $r) @php($d=json_decode($r->payload,true) ?: []) @php($rows=$d['entries'] ?? [$d]) @foreach($rows as $row)<tr><td>#{{ $r->id }}</td><td>{{ $row['entry_at'] ?? '—' }}</td><td>{{ $row['expense_head'] ?? '—' }}</td><td>{{ isset($row['amount']) ? number_format((float)$row['amount'],2) : '—' }}</td><td><span class="label label-warning">Pending Approval</span></td><td><a class="btn btn-xs btn-primary" href="{{ route('admin.balance.approvals.show', $r->id) }}">View Details</a></td></tr>@endforeach @empty<tr><td colspan="6" class="text-center">কোনো Pending Request নেই।</td></tr>@endforelse
+</tbody></table><a href="{{ route('admin.balance.approvals.index') }}">Approval Panel দেখুন</a></div></div>
+
 @endsection

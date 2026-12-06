@@ -22,6 +22,13 @@
         : max(0, round($walletGrossBalance - $pendingForWithdrawPage, 2));
 @endphp
 
+@if(!empty($approvedWithdrawalNotice))
+    <form id="withdrawalNoticeSeenForm" method="POST"
+          action="{{ route('student.withdraw.notice.seen', $approvedWithdrawalNotice->id) }}" style="display:none">
+        @csrf
+    </form>
+@endif
+
 <div class="lebd-withdraw-page">
     <div class="lebd-withdraw-wrap">
         <div class="lebd-withdraw-heading">
@@ -199,12 +206,59 @@
 @endsection
 
 @section('scripts')
-@if(session('success') || session('error'))
+@if(session('success') || session('error') || !empty($approvedWithdrawalNotice))
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     if (typeof Swal === 'undefined') return;
-    @if(session('success'))
+
+    @if(!empty($approvedWithdrawalNotice))
+        Swal.fire({
+            icon: 'success',
+            title: 'Your Withdrawal Request Approved!',
+            html: `
+                <div style="line-height:1.65;color:#52647b;margin-bottom:14px">
+                    আপনার Withdrawal Request অনুমোদিত হয়েছে এবং পেমেন্টের তথ্য নিচে দেওয়া হলো।
+                </div>
+                <div style="background:#eafaf1;border-radius:12px;padding:13px;margin:12px 0 16px">
+                    <div style="font-size:12px;color:#27734f;font-weight:700">APPROVED AMOUNT</div>
+                    <div id="approved-withdraw-amount" style="font-size:27px;font-weight:800;color:#087443"></div>
+                </div>
+                <div style="text-align:left;border:1px solid #dce8f2;border-radius:12px;padding:12px 14px">
+                    <div style="font-size:12px;color:#64748b;margin-bottom:5px">Payment Account Number</div>
+                    <div id="approved-withdraw-number" style="font-weight:800;color:#12345b;overflow-wrap:anywhere;margin-bottom:12px"></div>
+                    <hr style="border:0;border-top:1px solid #e4edf5;margin:8px 0 12px">
+                    <div style="font-size:12px;color:#64748b;margin-bottom:5px">Transaction ID</div>
+                    <div id="approved-withdraw-transaction" style="font-weight:800;color:#12345b;overflow-wrap:anywhere"></div>
+                </div>
+                <div style="font-size:11px;color:#8291a5;margin-top:12px">
+                    Approval date: <span id="approved-withdraw-date"></span>
+                </div>
+            `,
+            confirmButtonText: 'ঠিক আছে',
+            confirmButtonColor: '#086fea',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            showCloseButton: false,
+            didOpen: function () {
+                const amount = @json('৳ ' . number_format((float) $approvedWithdrawalNotice->amount, 2));
+                const paymentNumber = @json($approvedWithdrawalNotice->payment_number);
+                const transactionId = @json($approvedWithdrawalNotice->transaction_id);
+                const approvedDate = @json(
+                    ($approvedWithdrawalNotice->approved_at ?: $approvedWithdrawalNotice->updated_at ?: $approvedWithdrawalNotice->created_at)
+                        ? \Illuminate\Support\Carbon::parse($approvedWithdrawalNotice->approved_at ?: $approvedWithdrawalNotice->updated_at ?: $approvedWithdrawalNotice->created_at)->format('d M Y, h:i A')
+                        : '—'
+                );
+                document.getElementById('approved-withdraw-amount').textContent = amount;
+                document.getElementById('approved-withdraw-number').textContent = paymentNumber;
+                document.getElementById('approved-withdraw-transaction').textContent = transactionId;
+                document.getElementById('approved-withdraw-date').textContent = approvedDate;
+            },
+            preConfirm: function () {
+                document.getElementById('withdrawalNoticeSeenForm').submit();
+            }
+        });
+    @elseif(session('success'))
         Swal.fire({
             icon: 'success',
             title: 'Withdraw Request Submitted!',

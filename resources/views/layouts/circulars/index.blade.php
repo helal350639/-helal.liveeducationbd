@@ -29,6 +29,9 @@ $source = New SourceCtrl;
                 <a href="{{route('circular.create')}}" class="btn btn-sm btn-info">
                   <i class="fa fa-plus"></i> Add
                 </a>
+                <a href="{{ route('circular.sources.index') }}" class="btn btn-sm btn-primary">
+                  <i class="fa fa-university"></i> Institution Monitoring
+                </a>
                 <form action="{{route('circular.index')}}" method="GET" class="input-group input-group-sm" style="float:right; width: 150px;margin-left:15px">
                   <input type="text" name="search" class="form-control pull-right" placeholder="Name" value="{{request('search')}}">
 

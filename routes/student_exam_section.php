@@ -29,7 +29,7 @@ Route::middleware('auth:student')->get('/lebd-exam-browse/category/{category}/ro
 // Shared Routine Exam PDF: the first student creates one file; all students view/download that same file.
 Route::get('/browse/category/{category}/exam-pdf', [\App\Http\Controllers\Students\ExamSection\StudentExamPdfController::class, 'index'])
     ->whereNumber('category')->name('student.exam-section.exam-pdfs');
-Route::middleware('auth')->post('/browse/category/{category}/exam-pdf/{item}/reset', [\App\Http\Controllers\Students\ExamSection\StudentExamPdfController::class, 'resetSharedPdf'])
+Route::middleware(['auth','lebd.role-access'])->post('/browse/category/{category}/exam-pdf/{item}/reset', [\App\Http\Controllers\Students\ExamSection\StudentExamPdfController::class, 'resetSharedPdf'])
     ->whereNumber('category')->whereNumber('item')->name('student.exam-section.exam-pdf.reset');
 
 Route::middleware('auth:student')->group(function () {

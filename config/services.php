@@ -53,4 +53,7 @@ return [
     ],
 
 
+    // Dedicated CA bundle for Teletalk domains; TLS verification stays enabled.
+    'teletalk_ca_bundle' => env('TELETALK_CA_BUNDLE'),
+
 ];

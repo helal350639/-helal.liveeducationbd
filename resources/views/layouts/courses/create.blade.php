@@ -9,7 +9,7 @@
 <div class="col-md-12"><div class="form-group"><label for="name">Course Name</label><input class="form-control" name="name" id="name" value="{{old('name')}}" maxlength="255" required>@error('name')<p class="text-danger">{{$message}}</p>@enderror</div></div>
 <div class="clearfix"></div><div class="col-md-12"><div class="form-group"><label for="details">Details</label><textarea class="form-control editor" name="details" id="details" rows="5">{{old('details')}}</textarea></div></div>
 @include('layouts.courses.partials.recruitment-logo-picker')
-<div class="col-md-12"><div class="form-group"><label for="banner">Banner</label><input type="file" accept="image/jpeg,image/png,image/webp" class="form-control" name="banner" id="banner"><p class="help-block">Optional fallback banner · JPEG / PNG / WebP · max 2 MB · recommended 400×600</p></div></div>
+<div class="col-md-12"><div class="form-group"><label for="banner">Banner</label><input type="file" accept="image/jpeg,image/png,image/webp" class="form-control" name="banner" id="banner"><p class="help-block">Optional fallback banner · JPEG / PNG / WebP · max 2 MB · recommended 1280×720 px (16:9) — the full image will be shown without cropping</p></div></div>
 </div><div class="box-footer"><button type="submit" class="btn btn-primary pull-right"><i class="fa fa-save"></i> Save</button></div>
 </form></div></div></div></section>
 @endsection

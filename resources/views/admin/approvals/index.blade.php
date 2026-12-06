@@ -1,0 +1,25 @@
+@extends('dashboard')
+@section('content')
+<style>
+.approval-wrap{padding:20px 22px 34px;background:#f4f7fb;min-height:calc(100vh - 50px);color:#172b4d}
+.approval-head{display:flex;align-items:center;gap:16px;margin:4px 0 22px}.approval-head .mark{width:58px;height:58px;border-radius:16px;background:#e7f0ff;color:#1769df;display:flex;align-items:center;justify-content:center;font-size:28px}.approval-head h1{font-size:30px;font-weight:750;margin:0 0 5px}.approval-head p{margin:0;color:#66758b}.approval-stage{display:inline-block;margin-left:10px;padding:7px 13px;border-radius:30px;background:#e4efff;color:#1559bd;font-size:13px;font-weight:700;vertical-align:middle}
+.approval-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.approval-card{display:block;background:#fff;border:1px solid #dfe7f2;border-radius:14px;padding:18px 18px 16px;min-height:150px;box-shadow:0 3px 12px rgba(27,55,90,.05);color:#172b4d;text-decoration:none!important;transition:.15s}.approval-card:hover{border-color:#347cf0;transform:translateY(-2px);box-shadow:0 7px 18px rgba(27,91,180,.12)}.approval-card .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.approval-card .folder{font-size:28px;color:#2878e8}.approval-card .count{border-radius:20px;padding:4px 11px;background:#e8f1ff;color:#155ac0;font-weight:800}.approval-card h3{font-size:17px;font-weight:750;margin:0 0 7px}.approval-card p{font-size:13px;color:#68788f;margin:0;line-height:1.5}.approval-panel{background:#fff;border:1px solid #e1e8f1;border-radius:14px;padding:18px;box-shadow:0 3px 12px rgba(27,55,90,.04)}.approval-panel h2{font-size:19px;font-weight:750;margin:0 0 5px}.approval-panel .sub{color:#738198;font-size:13px;margin-bottom:15px}.approval-table{width:100%;border-collapse:separate;border-spacing:0}.approval-table th{background:#f1f5fa;color:#42516a;font-size:12px;text-transform:uppercase;padding:12px 10px;border-top:1px solid #e4eaf2;border-bottom:1px solid #e4eaf2}.approval-table td{padding:13px 10px;border-bottom:1px solid #edf1f6;font-size:13px;vertical-align:middle}.approval-table tr:hover td{background:#f8fbff}.approval-pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#fff3d7;color:#9a6500;font-weight:700;font-size:11px}.approval-btn{display:inline-block;border:1px solid #2c78eb;color:#1765d2;background:#fff;padding:7px 11px;border-radius:7px;font-weight:700;font-size:12px;text-decoration:none!important}.approval-empty{text-align:center;padding:30px;color:#728096}.approval-alert{padding:11px 14px;border-radius:8px;margin-bottom:14px}.approval-alert.success{background:#e7f8ef;color:#176b3b}.approval-alert.error{background:#fff0f0;color:#a52626}
+@media(max-width:1000px){.approval-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.approval-wrap{padding:14px 9px}.approval-cards{grid-template-columns:1fr}.approval-head h1{font-size:23px}.approval-table{min-width:780px}.approval-panel{overflow-x:auto}}
+</style>
+<div class="approval-wrap">
+  @if(session('success'))<div class="approval-alert success">{{ session('success') }}</div>@endif
+  @if(session('error'))<div class="approval-alert error">{{ session('error') }}</div>@endif
+  <div class="approval-head"><div class="mark"><i class="fa fa-check-square-o"></i></div><div><h1>Approval Requests <span class="approval-stage">{{ $isEditor ? 'Editor Review' : 'Admin Final Approval' }}</span></h1><p>Review submitted requests by category and open each request on its own detail page.</p></div></div>
+  <div class="approval-cards">
+    @foreach($categories as $key => $meta)
+      <a class="approval-card" href="{{ route('admin.approvals.category', $key) }}"><div class="top"><span class="folder"><i class="fa {{ $key === 'create' ? 'fa-folder-open' : ($key === 'edit' ? 'fa-folder' : ($key === 'question-add' ? 'fa-folder-open-o' : 'fa-edit')) }}"></i></span><span class="count">{{ $counts[$key] ?? 0 }}</span></div><h3>{{ $meta['title'] }}</h3><p>{{ $meta['description'] }}</p></a>
+    @endforeach
+  </div>
+  <div class="approval-panel"><h2>Recent Pending Requests</h2><div class="sub">{{ $totalPending }} request(s) waiting for your review</div>
+    <div style="overflow-x:auto"><table class="approval-table"><thead><tr><th>ID</th><th>Submitted By</th><th>Role</th><th>Action</th><th>Submitted</th><th>Stage</th><th>Review</th></tr></thead><tbody>
+    @forelse($recent as $approval)<tr><td>#{{ $approval->id }}</td><td>{{ optional($approval->submitter)->name ?? 'Unknown' }}<br><small>{{ optional($approval->submitter)->email }}</small></td><td>{{ $approval->role_name }}</td><td>{{ $approval->summary ?: $approval->route_name }}</td><td>{{ optional($approval->created_at)->format('d M Y, h:i A') }}</td><td><span class="approval-pill">{{ str_replace('_',' ', $approval->status) }}</span></td><td><a class="approval-btn" href="{{ route('admin.approvals.show', $approval->id) }}">View Details</a></td></tr>
+    @empty<tr><td colspan="7" class="approval-empty">No pending approval requests.</td></tr>@endforelse
+    </tbody></table></div>
+  </div>
+</div>
+@endsection

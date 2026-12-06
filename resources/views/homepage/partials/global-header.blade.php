@@ -2,6 +2,7 @@
 
 <link rel="stylesheet" href="{{ asset('web/css/lebd-shared-header-v72.css') }}?v=76">
 <link rel="stylesheet" href="{{ asset('web/css/lebd-layout-fix-v78.css') }}?v=78">
+<link rel="stylesheet" href="{{ asset('web/css/lebd-profile-card-v1.css') }}?v=1">
 {{-- LEBD-3 v69: single shared navigation markup for homepage and student layouts. --}}
   <header id="Header">
     <nav class="navbar navbar-expand-lg bg-body-tertiary">
@@ -33,37 +34,28 @@
                   <!-- The user image in the navbar-->
                   <img src="{{$user->image ? : '/img/avatar.png' }}" class="mobile-user-image" alt="প্রোফাইল">
                 </button>
-                <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow dropdown-center lebd-mobile-profile-menu" id="lebdMobileProfileMenu">
-                  <!-- The user image in the menu -->
-                  <div class="user-header">
-                    <img src="{{$user->image ? :'/img/avatar.png' }} " class="img-circle md-3" alt="Photo"/>
-
-                    <h4 style="color: #000; font-size:16px" class="mt-3">
-                      <b>{{$user->name}}</b>
-                      </br>
-                      <small>Reg. ID: {{$source->numset($user->id, 6)}}<br>
-                      {{$user->email}}</br>
-                      {{$user->contact}}</small>
-                      </h4>
-                    <div class="clearfix"></div>
+                <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow dropdown-center lebd-mobile-profile-menu lebd-profile-card-menu" id="lebdMobileProfileMenu">
+                  <div class="lebd-profile-card-head">
+                    <div class="lebd-profile-card-avatar">
+                      <img src="{{$user->image ? :'/img/avatar.png' }}" alt="প্রোফাইল ছবি">
+                    </div>
+                    <h4 class="lebd-profile-card-name">{{$user->name}}</h4>
+                    <div class="lebd-profile-card-reg">Reg. ID: {{$source->numset($user->id, 6)}}</div>
+                    <div class="lebd-profile-card-contact"><i class="fa-regular fa-envelope" aria-hidden="true"></i><span>{{$user->email}}</span></div>
+                    <div class="lebd-profile-card-contact"><i class="fa-solid fa-phone" aria-hidden="true"></i><span>{{$user->contact}}</span></div>
                   </div>
-
-                  <li><a class="dropdown-item" href="{{route('students.dashboard')}}">ড্যাশবোর্ড</a></li>
-                  <li>
-                    <a class="dropdown-item" href="{{route('students.my-syllabus')}}">সিলেবাস সমূহ</a>
-                  </li>
-                  <li>
-                    <a class="dropdown-item" href="{{route('students.my-course')}}">আমার কোর্স সমূহ</a>
-                  </li>
-                  <li>
-                    <a href="{{route('students.profile')}}" class="dropdown-item ">প্রোফাইল</a>
-                  </li>
-                  <li>
-                    <form action="{{route('students.logout')}}" method="post" class="onclick">
-                      @csrf
-                      <button type="submit" class="dropdown-item btn btn-warning btn-fluid" onclick="return confirm('Are you sure you want to logout?')">লগআউট</button>
-                    </form>
-                  </li>
+                  <ul class="lebd-profile-card-links">
+                    <li><a class="dropdown-item" href="{{route('students.dashboard')}}"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span>ড্যাশবোর্ড</span></a></li>
+                    <li><a class="dropdown-item" href="{{route('students.my-syllabus')}}"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>শিক্ষাকরণ সহায়তা</span></a></li>
+                    <li><a class="dropdown-item" href="{{route('students.my-course')}}"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>আমার কোর্স সমূহ</span></a></li>
+                    <li><a class="dropdown-item" href="{{route('students.profile')}}"><i class="fa-regular fa-id-card" aria-hidden="true"></i><span>প্রোফাইল</span></a></li>
+                    <li class="lebd-profile-card-logout">
+                      <form action="{{route('students.logout')}}" method="post" class="onclick">
+                        @csrf
+                        <button type="submit" class="dropdown-item" onclick="return confirm('Are you sure you want to logout?')"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i><span>লগআউট</span></button>
+                      </form>
+                    </li>
+                  </ul>
                 </div>
               </div>
             @else
@@ -232,37 +224,24 @@
               <img src="{{$user->image ? :'/img/avatar.png' }}" class="user-image" alt="">
               <span class="hidden-xs">{{$user->name}}</span>
             </div>
-            <ul class="dropdown-menu">
-              <!-- The user image in the menu -->
-              <div class="user-header">
-                <img src="{{$user->image ? :'/img/avatar.png' }} " class="img-circle md-3" alt="User Image"/>
-
-                <h4 style="color: #000; font-size:16px" class="mt-3">
-                  <b>{{$user->name}}</b>
-                  </br>
-                  <small>Reg. ID: {{$source->numset($user->id, 6)}}<br>
-                  {{$user->email}}</br>
-                  {{$user->contact}}</small>
-                </h4>
-              </div>
-
-                <li><a class="dropdown-item" href="{{route('students.dashboard')}}">ড্যাশবোর্ড</a></li>
-                <li>
-                  <a class="dropdown-item" href="{{route('students.my-syllabus')}}">সিলেবাস সমূহ</a>
-                </li>
-                <li>
-                  <a class="dropdown-item" href="{{route('students.my-course')}}">আমার কোর্স সমূহ</a>
-                </li>
-                <li>
-                  <a href="{{route('students.profile')}}" class="dropdown-item ">প্রোফাইল</a>
-                </li>
-                <li>
-                  <form action="{{route('students.logout')}}" method="post" class="btn">
-                    @csrf
-                    <button type="submit" class="dropdown-item btn btn-warning btn-fluid" onclick="return confirm('Are you sure you want to logout?')">লগআউট</button>
-                  </form>
-                </li>
-
+            <ul class="dropdown-menu lebd-profile-card-menu lebd-profile-card-menu-desktop">
+              <li class="lebd-profile-card-head">
+                <div class="lebd-profile-card-avatar"><img src="{{$user->image ? :'/img/avatar.png' }}" alt="প্রোফাইল ছবি"></div>
+                <h4 class="lebd-profile-card-name">{{$user->name}}</h4>
+                <div class="lebd-profile-card-reg">Reg. ID: {{$source->numset($user->id, 6)}}</div>
+                <div class="lebd-profile-card-contact"><i class="fa-regular fa-envelope" aria-hidden="true"></i><span>{{$user->email}}</span></div>
+                <div class="lebd-profile-card-contact"><i class="fa-solid fa-phone" aria-hidden="true"></i><span>{{$user->contact}}</span></div>
+              </li>
+              <li class="lebd-profile-card-links"><a class="dropdown-item" href="{{route('students.dashboard')}}"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span>ড্যাশবোর্ড</span></a></li>
+              <li class="lebd-profile-card-links"><a class="dropdown-item" href="{{route('students.my-syllabus')}}"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>শিক্ষাকরণ সহায়তা</span></a></li>
+              <li class="lebd-profile-card-links"><a class="dropdown-item" href="{{route('students.my-course')}}"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>আমার কোর্স সমূহ</span></a></li>
+              <li class="lebd-profile-card-links"><a class="dropdown-item" href="{{route('students.profile')}}"><i class="fa-regular fa-id-card" aria-hidden="true"></i><span>প্রোফাইল</span></a></li>
+              <li class="lebd-profile-card-logout">
+                <form action="{{route('students.logout')}}" method="post">
+                  @csrf
+                  <button type="submit" class="dropdown-item" onclick="return confirm('Are you sure you want to logout?')"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i><span>লগআউট</span></button>
+                </form>
+              </li>
             </ul>
           </div>
           @else

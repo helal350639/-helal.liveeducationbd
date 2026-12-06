@@ -12,6 +12,8 @@ use Toastr;
 use File;
 use Session;
 use DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class UserCtrl extends Controller
 {
@@ -58,7 +60,10 @@ class UserCtrl extends Controller
             'image'     => 'nullable|image|mimes:jpeg,jpg,png,gif|max:500'
         ]);
 
-       $role = Role::find($request->user_role);
+       if (Auth::user()->hasRole('Admin') && in_array((int) $request->user_role, [1, 2], true)) {
+           abort(403, 'Admin cannot create a SuperAdmin or another Admin account.');
+       }
+       $role = Role::findOrFail($request->user_role);
 
        $user = new User;
        $user->name       = $request->name;
@@ -100,17 +105,19 @@ class UserCtrl extends Controller
      */
     public function edit($id)
     {
-        if(Auth::user()->AuthorizeRoles('SuperAdmin'))
-        {
-            $user = User::find($id);
+        $user = User::findOrFail($id);
+        $targetHasProtectedRole = DB::table('role_user')->where('user_id', $user->id)->whereIn('role_id', [1, 2])->exists();
+        if (Auth::user()->hasRole('SuperAdmin')) {
             $roles = Role::all();
-            $user_role = DB::table('role_user')->leftJoin('roles', 'roles.id', 'role_user.role_id')->where('role_user.user_id', $user->id)->first();
-            return view('layouts.users.edit', compact('user', 'roles', 'user_role'));
+        } elseif (Auth::user()->hasRole('Admin') && !$targetHasProtectedRole) {
+            // Admin can manage lower roles but cannot edit an Admin/SuperAdmin account or assign either role.
+            $roles = Role::whereNotIn('id', [1, 2])->get();
+        } else {
+            Session::flash('error', 'Permission restricted!');
+            return back();
         }
-
-        Session::flash('error', 'Permission restricted!');
-
-        return back();
+        $user_role = DB::table('role_user')->leftJoin('roles', 'roles.id', 'role_user.role_id')->where('role_user.user_id', $user->id)->first();
+        return view('layouts.users.edit', compact('user', 'roles', 'user_role'));
     }
 
     /**
@@ -128,8 +135,40 @@ class UserCtrl extends Controller
             'contact'   => 'required',
             'email'     => 'required',
             'status'    => 'max:30',
-            'image'     => 'nullable|image|mimes:jpeg,jpg,png,gif|max:500'
+            'image'     => 'nullable|image|mimes:jpeg,jpg,png,gif|max:500',
+            'password'  => 'nullable|string|min:12|confirmed',
+            'current_password' => 'required_with:password|string'
         ]);
+
+        if (Auth::user()->hasRole('Admin')) {
+            $targetHasProtectedRole = DB::table('role_user')->where('user_id', $id)->whereIn('role_id', [1, 2])->exists();
+            if ($targetHasProtectedRole || in_array((int) $request->input('user_role', 0), [1, 2], true)) {
+                abort(403, 'Admin cannot edit Admin permissions or assign an Admin role.');
+            }
+        }
+
+        // Password reset is exclusively controlled by SuperAdmin.
+        // Allowed targets: SuperAdmin (including self), Admin, Editor and Sales.
+        if ($request->filled('password')) {
+            abort_unless(Auth::user()->hasRole('SuperAdmin'), 403,
+                'শুধুমাত্র SuperAdmin password reset করতে পারবেন.');
+
+            $target = User::findOrFail($id);
+            $targetRoleNames = DB::table('role_user')
+                ->join('roles', 'roles.id', '=', 'role_user.role_id')
+                ->where('role_user.user_id', $target->id)
+                ->pluck('roles.name')
+                ->all();
+
+            abort_unless(count(array_intersect($targetRoleNames, ['SuperAdmin', 'Admin', 'Editor', 'Sales'])) > 0,
+                403, 'এই account-এর password reset অনুমোদিত নয়।');
+
+            if (!Hash::check($request->input('current_password'), Auth::user()->password)) {
+                return back()->withErrors([
+                    'current_password' => 'SuperAdmin-এর বর্তমান password সঠিক নয়।'
+                ])->withInput($request->except(['password', 'password_confirmation', 'current_password']));
+            }
+        }
 
         $existrole = DB::table('role_user')->where('user_id', $id)->first();
 
@@ -139,6 +178,11 @@ class UserCtrl extends Controller
         $users->email      = $request->input('email');
         $users->status     = $request->input('status') ?? 'Inactive';
         $users->updated_by = Auth::id();
+
+        if ($request->filled('password')) {
+            $users->password = Hash::make($request->input('password'));
+            $users->remember_token = Str::random(60);
+        }
 
         if($request->hasFile('image'))
         {
@@ -151,9 +195,11 @@ class UserCtrl extends Controller
             }
         }
         $users->save();
-        $users->roles()->updateExistingPivot($existrole->role_id, ['role_id' => $request->user_role]);
+        if ($existrole && $request->filled('user_role')) {
+            $users->roles()->updateExistingPivot($existrole->role_id, ['role_id' => $request->user_role]);
+        }
 
-        Session::flash('success', 'User Successfully Updated');
+        Session::flash('success', $request->filled('password') ? 'User updated and password reset successfully.' : 'User Successfully Updated');
         return redirect('/user/'.$id);
     }
 
@@ -165,18 +211,22 @@ class UserCtrl extends Controller
      */
     public function destroy($id)
     {
-      if(Auth::user()->AuthorizeRoles('SuperAdmin'))
-      {
-        $user = User::find($id);
-        if (File::exists($user->image)) {
-            File::delete($user->image);
+        $user = User::findOrFail($id);
+        $targetHasProtectedRole = DB::table('role_user')->where('user_id', $user->id)->whereIn('role_id', [1, 2])->exists();
+        $allowed = Auth::user()->hasRole('SuperAdmin') || (Auth::user()->hasRole('Admin') && !$targetHasProtectedRole);
+        if (!$allowed) {
+            return back()->with('error', 'Permission Denied');
         }
-
+        if ($user->image && !preg_match('/^https?:\/\//i', $user->image)) {
+            $imagePath = public_path(ltrim($user->image, '/'));
+            if (File::exists($imagePath) && is_file($imagePath)) {
+                File::delete($imagePath);
+            }
+        }
+        $user->roles()->detach();
         $user->delete();
         Session::flash('success', 'User Successfully Removed');
-        return redirect()->route('users.index');
-      }
-      return back()->with('error', 'Permission Denied');
+        return redirect()->route('user.index');
     }
 
     // ----------------------- profile route ------------

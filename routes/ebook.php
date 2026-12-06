@@ -4,7 +4,7 @@ use App\Http\Controllers\EBook\EBookController;
 use App\Http\Controllers\EBook\StudentPremiumController;
 use App\Http\Controllers\EBook\EBookPackageController;
 
-Route::middleware('auth')->prefix('admin/e-book/packages')->name('admin.ebook-packages.')->group(function () {
+Route::middleware(['auth','lebd.role-access'])->prefix('admin/e-book/packages')->name('admin.ebook-packages.')->group(function () {
  Route::get('/',[EBookPackageController::class,'index'])->name('index');
  Route::get('/create',[EBookPackageController::class,'form'])->name('create');
  Route::post('/',[EBookPackageController::class,'save'])->name('store');
@@ -12,7 +12,7 @@ Route::middleware('auth')->prefix('admin/e-book/packages')->name('admin.ebook-pa
  Route::put('/{package}',[EBookPackageController::class,'save'])->name('update');
  Route::delete('/{package}',[EBookPackageController::class,'delete'])->name('delete');
 });
-Route::middleware('auth')->prefix('admin/e-book')->name('admin.ebook.')->group(function () {
+Route::middleware(['auth','lebd.role-access'])->prefix('admin/e-book')->name('admin.ebook.')->group(function () {
  Route::get('/{kind}',[EBookController::class,'categories'])->name('categories');
  Route::post('/{kind}/categories',[EBookController::class,'storeCategory'])->name('categories.store');
  Route::put('/{kind}/categories/{category}',[EBookController::class,'updateCategory'])->name('categories.update');
@@ -78,7 +78,7 @@ Route::post('e-books/payment-method/review',
  ->middleware('auth:student')->name('lebd.ebook.payment.review');
 
 // LEBD-05 E-Book Admin Package Student Picker and Report — isolated from existing E-Book routes.
-\Illuminate\Support\Facades\Route::middleware('auth')->prefix('admin/e-book/packages')->name('admin.ebook-packages.')->group(function(){
+\Illuminate\Support\Facades\Route::middleware(['auth','lebd.role-access'])->prefix('admin/e-book/packages')->name('admin.ebook-packages.')->group(function(){
     \Illuminate\Support\Facades\Route::get('/{package}/students-add', [\App\Http\Controllers\EBook\EBookPackageStudentsController::class,'start'])->whereNumber('package')->name('students.add');
     \Illuminate\Support\Facades\Route::get('/{package}/student-report', [\App\Http\Controllers\EBook\EBookPackageStudentsController::class,'report'])->whereNumber('package')->name('students.report');
     \Illuminate\Support\Facades\Route::post('/{package}/student-report/{student}/remove-manual', [\App\Http\Controllers\EBook\EBookPackageStudentsController::class,'removeManual'])->whereNumber('package')->whereNumber('student')->name('students.manual.remove');
