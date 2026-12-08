@@ -23,8 +23,19 @@
     $canDecide = $status === 'pending' && !$myVote && !$isSubmitter;
 @endphp
 
-<section class="content-header">
+<section class="content-header" style="position:relative; min-height:55px;">
     <h1>Approval Request #{{ $request->id }}</h1>
+    <div class="pull-right" style="position:absolute; right:15px; top:8px; z-index:2;">
+        <button type="button"
+                class="btn btn-primary"
+                id="approval-notification-button"
+                title="Notifications"
+                aria-label="Notifications"
+                style="min-width:42px;">
+            <i class="fa fa-bell" aria-hidden="true"></i>
+            <span class="sr-only">Notifications</span>
+        </button>
+    </div>
     <ol class="breadcrumb">
         <li><a href="{{ route('admin.balance.approvals.index') }}">Approval Requests</a></li>
         <li class="active">Details</li>

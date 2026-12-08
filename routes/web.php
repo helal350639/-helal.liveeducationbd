@@ -301,6 +301,15 @@ Route::middleware('auth:student')->get('/students/exam-info/{paper}', function (
     ->name('students.exam.info');
 Route::middleware(['auth'])->group(function()
 {
+  // LEBD Admin Notice Center — full-page view and live data endpoint.
+  Route::get('/admin-notice-center', [\App\Http\Controllers\Admin\AdminNoticeCenterController::class, 'page'])
+      ->name('admin.notice-center');
+  Route::get('/admin-notice-center/category/{category}', [\App\Http\Controllers\Admin\AdminNoticeCenterController::class, 'categoryPage'])
+      ->name('admin.notice-center.category');
+  Route::get('/admin-notice-center/data', [\App\Http\Controllers\Admin\AdminNoticeCenterController::class, 'index'])
+      ->name('admin.notice-center.data');
+  Route::post('/admin-notice-center/read', [\App\Http\Controllers\Admin\AdminNoticeCenterController::class, 'markRead'])
+      ->name('admin.notice-center.read');
   // Government recruitment source monitoring (admin-only area).
   Route::get('circular-sources', [\App\Http\Controllers\CircularSourceCtrl::class, 'index'])->name('circular.sources.index');
   Route::get('circular-sources/create', [\App\Http\Controllers\CircularSourceCtrl::class, 'create'])->name('circular.sources.create');

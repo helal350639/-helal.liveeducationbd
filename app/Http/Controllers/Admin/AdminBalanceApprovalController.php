@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Cache;
 
 class AdminBalanceApprovalController extends Controller
 {
@@ -189,7 +190,14 @@ class AdminBalanceApprovalController extends Controller
         $data = $request->validate([
             'decision' => 'required|in:approve,reject',
             'note' => 'nullable|string|max:1000',
+            'fingerprint_token' => 'required|string|min:40|max:100',
         ]);
+
+        $fingerprintKey = 'admin-fingerprint-approval:' . hash('sha256', $data['fingerprint_token']);
+        $verified = Cache::pull($fingerprintKey);
+        abort_unless($verified && (int) $verified['user_id'] === (int) Auth::id()
+            && (int) $verified['request_id'] === (int) $id
+            && $verified['decision'] === $data['decision'], 403, 'Fingerprint verification is required for this exact approval action.');
 
         DB::transaction(function () use ($id, $data) {
             $item = DB::table('admin_balance_approval_requests')->where('id', $id)->lockForUpdate()->first();

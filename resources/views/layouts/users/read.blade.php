@@ -23,6 +23,16 @@
             <a href="{{route('user.edit', $user->id)}}" class="label label-warning" title="Edit this User"><i class="fa fa-edit"></i></a>
             
           </div>
+          <div class="col-md-12" style="margin:12px 0 18px; clear:both;">
+            @if(auth()->check() && auth()->user()->hasRole('Admin') || auth()->check() && auth()->user()->hasRole('SuperAdmin'))
+              @if(auth()->id() == $user->id)
+                <a href="{{ url('/admin/account/fingerprints') }}" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:5px;font-weight:600;visibility:visible;opacity:1;position:relative;z-index:5;">
+                  <i class="fa fa-shield" aria-hidden="true"></i>
+                  Manage My Fingerprints / Passkeys
+                </a>
+              @endif
+            @endif
+          </div>
           <div class="col-md-12">
             <table class="table">
                 <tbody>

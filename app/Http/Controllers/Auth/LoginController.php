@@ -29,7 +29,7 @@ class LoginController extends Controller
      *
      * @var string
      */
-    protected $redirectTo = '/home';
+    protected $redirectTo = '/admin-notice-center';
 
     /**
      * Create a new controller instance.
@@ -54,7 +54,7 @@ class LoginController extends Controller
 
         if(Auth::attempt(['email' => $email, 'password' => $password, 'status' => 'Active'], $remember = true))
         {
-            return redirect()->route('home');
+            return redirect()->route('admin.notice-center');
         }
         else
         {

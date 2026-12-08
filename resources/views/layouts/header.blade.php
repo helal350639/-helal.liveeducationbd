@@ -1,10 +1,13 @@
 <?php
 $user = Auth::user();
-$notifications = [];
-$complains = \App\Models\Complain::where('status', 'New')->limit(15)->get();
-if($complains)
-{
-  $notifications = $complains;
+$adminNoticeCount = 0;
+try {
+    $adminNoticeCount = \Illuminate\Support\Facades\Cache::remember(
+        'lebd_admin_notice_center_count', 30,
+        fn () => app(\App\Http\Controllers\Admin\AdminNoticeCenterController::class)->totalCount()
+    );
+} catch (\Throwable $e) {
+    $adminNoticeCount = 0;
 }
 ?>
   <header class="main-header">
@@ -27,6 +30,13 @@ if($complains)
       </a>
       <div class="navbar-custom-menu">
         <ul class="nav navbar-nav">
+
+
+
+
+
+
+
           <!-- Messages: style can be found in dropdown.less-->
           <li class="dropdown messages-menu">
             <a href="#" class="dropdown-toggle" data-toggle="dropdown">
@@ -34,33 +44,15 @@ if($complains)
               <span class="label label-success">{{-- 4 --}}</span>
             </a>
           </li>
-          @if($notifications->count())
-          <!-- Notifications: style can be found in dropdown.less -->
-          <li class="dropdown notifications-menu">
-            <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+          <!-- LEBD Admin Notice Center: full-page notice list -->
+          <li class="lebd-admin-notice-trigger">
+            <a href="{{ route('admin.notice-center') }}"
+               aria-label="Open Admin Notice Center"
+               title="Admin Notice Center">
               <i class="fa fa-bell-o"></i>
-              <span class="label label-danger">{{$notifications->count()}}</span>
+              <span class="label label-danger lebd-admin-notice-dot" id="lebd-admin-notice-count">{{ $adminNoticeCount }}</span>
             </a>
-            <ul class="dropdown-menu">
-              <li class="header">You have notifications</li>
-              <li>
-                <!-- inner menu: contains the actual data -->
-                <ul class="menu">
-                  @foreach($notifications as $k => $val)
-                  <li>
-                    <a href="{{route('complain.show', $val->id)}}">
-                      <i class="fa fa-circle-o text-aqua"></i>
-                      {{substr($val->details, 0, 25)}}
-                    </a>
-                  </li>
-                  @endforeach
-                </ul>
-              </li>
-              <li class="footer"><a href="{{route('complain.index')}}">View all</a></li>
-            </ul>
           </li>
-          <!-- Tasks: style can be found in dropdown.less -->
-          @endif
           <!-- User Account: style can be found in dropdown.less -->
           <li class="dropdown user user-menu">
             <a href="#" class="dropdown-toggle" data-toggle="dropdown">
@@ -806,9 +798,9 @@ if($complains)
               'Complains',
               'Student Advice',
               'Withdraw',
+              'Admins',
               'Homepage Settings',
-              'Settings',
-              'Admins'
+              'Settings'
           ];
 
           function getTopLevelLabel(item) {
