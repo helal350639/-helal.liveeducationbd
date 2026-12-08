@@ -19,6 +19,25 @@
 .lebd-refhub .actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.lebd-refhub .action{border:1px solid #b8d6ff;border-radius:9px;padding:10px 12px;text-decoration:none;white-space:nowrap;background:#f1f7ff;color:#065bd0;font-weight:800;font-size:12px;cursor:pointer}
 .lebd-refhub .action.primary{color:white;background:#0863dc;border-color:#0863dc}.lebd-refhub .action:disabled{cursor:not-allowed;opacity:.55}.lebd-refhub .empty{background:#f2f7ff;border:1px dashed #d5e4f9;color:#607798;text-align:center;padding:23px;border-radius:12px;font-size:13px;line-height:1.7}
 .lebd-refhub .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;border-radius:12px;background:#0c3268;color:white;font-weight:700;box-shadow:0 10px 24px #0b2a5c30;padding:12px 20px;max-width:calc(100vw - 28px);text-align:center;font-size:13px}.lebd-refhub .toast[hidden]{display:none!important}.lebd-refhub .notice{padding:13px 16px;margin:12px 0;border:1px solid #fae0ac;background:#fff8e8;border-radius:12px;color:#805708;font-size:13px;line-height:1.65}.lebd-refhub .mobile-tabs{display:none}
+
+/* Mobile share fallback for browsers / in-app WebViews without Web Share API. */
+.lebd-refhub .share-sheet[hidden]{display:none!important}
+.lebd-refhub .share-sheet{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;padding:14px;background:rgba(5,18,40,.48);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.lebd-refhub .share-sheet-panel{position:relative;width:min(100%,480px);max-height:min(78dvh,620px);overflow:auto;background:#fff;border:1px solid #dbe7f8;border-radius:22px 22px 16px 16px;padding:19px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 18px 55px rgba(5,25,60,.28);color:#0b2a5c}
+.lebd-refhub .share-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}
+.lebd-refhub .share-sheet-head strong{font-size:18px;font-weight:850}
+.lebd-refhub .share-sheet-close{width:36px;height:36px;border:0;border-radius:50%;background:#eef4fd;color:#174577;font-size:23px;line-height:1;cursor:pointer}
+.lebd-refhub .share-sheet-caption{font-size:13px;line-height:1.55;color:#627795;margin:0 0 15px;overflow-wrap:anywhere}
+.lebd-refhub .share-sheet-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lebd-refhub .share-option{min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px solid #dce8f8;border-radius:14px;background:#f8fbff;color:#174477;text-decoration:none;font-size:12px;font-weight:800;text-align:center;padding:10px 5px;cursor:pointer}
+.lebd-refhub .share-option i{font-size:23px}
+.lebd-refhub .share-option.whatsapp i{color:#16a34a}
+.lebd-refhub .share-option.facebook i{color:#1877f2}
+.lebd-refhub .share-option.telegram i{color:#229ed9}
+.lebd-refhub .share-option.sms i{color:#0d9488}
+.lebd-refhub .share-option.email i{color:#d97706}
+.lebd-refhub .share-option.copy i{color:#075ed4}
+@media(min-width:651px){.lebd-refhub .share-sheet{align-items:center}.lebd-refhub .share-sheet-panel{border-radius:20px}}
 @media(max-width:940px){.lebd-refhub .section{grid-template-columns:1fr}.lebd-refhub .entry{grid-template-columns:1fr 1fr}.lebd-refhub .actions{grid-column:1/-1;justify-content:flex-start}}
 @media(max-width:650px){.lebd-refhub{padding:12px 10px 80px;background:#f3f7fe}.lebd-refhub .intro{padding:15px;border-radius:17px}.lebd-refhub h1{font-size:20px}.lebd-refhub .intro p{font-size:12px}.lebd-refhub .section{padding:12px;gap:9px;border-radius:17px}.lebd-refhub .section-label{align-items:center}.lebd-refhub h2{font-size:15px}.lebd-refhub .entry{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:13px}.lebd-refhub .metadata{border-top:1px solid #edf3fd;padding-top:7px}.lebd-refhub .actions{display:grid;grid-template-columns:1fr 1fr}.lebd-refhub .action{text-align:center;padding:12px 8px}.lebd-refhub .mobile-tabs{display:flex;overflow-x:auto;gap:7px;margin:0 0 14px;padding-bottom:4px;scrollbar-width:none}.lebd-refhub .mobile-tabs a{flex:none;font-weight:750;text-decoration:none;color:#075ac0;border-radius:22px;background:white;border:1px solid #c9defa;padding:9px 13px;font-size:12px}.lebd-refhub .section{scroll-margin-top:16px}}
 
@@ -112,6 +131,23 @@
   </section>
   @endforeach
   <div class="toast" id="lebdRefToast" role="status" aria-live="polite" hidden></div>
+  <div class="share-sheet" id="lebdRefShareSheet" hidden aria-hidden="true">
+    <div class="share-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="lebdRefShareHeading">
+      <div class="share-sheet-head">
+        <strong id="lebdRefShareHeading">লিংক শেয়ার করুন</strong>
+        <button type="button" class="share-sheet-close" data-share-close aria-label="বন্ধ করুন">&times;</button>
+      </div>
+      <p class="share-sheet-caption" id="lebdRefShareCaption">পছন্দের মাধ্যমে লিংকটি শেয়ার করুন।</p>
+      <div class="share-sheet-options">
+        <a class="share-option whatsapp" data-share-destination="whatsapp" href="#" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a>
+        <a class="share-option facebook" data-share-destination="facebook" href="#" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook" aria-hidden="true"></i><span>Facebook</span></a>
+        <a class="share-option telegram" data-share-destination="telegram" href="#" target="_blank" rel="noopener noreferrer"><i class="fab fa-telegram" aria-hidden="true"></i><span>Telegram</span></a>
+        <a class="share-option sms" data-share-destination="sms" href="#"><i class="fa fa-comment-dots" aria-hidden="true"></i><span>SMS</span></a>
+        <a class="share-option email" data-share-destination="email" href="#"><i class="fa fa-envelope" aria-hidden="true"></i><span>Email</span></a>
+        <button type="button" class="share-option copy" data-share-copy><i class="fa fa-copy" aria-hidden="true"></i><span>Copy Link</span></button>
+      </div>
+    </div>
+  </div>
 </main>
 </div>
 @endsection
@@ -142,6 +178,54 @@
     try{ok=document.execCommand('copy');}finally{el.remove();}
     if(!ok) throw new Error('Clipboard unavailable');
   }
+  const shareSheet=root.querySelector('#lebdRefShareSheet');
+  const shareCaption=root.querySelector('#lebdRefShareCaption');
+  const shareCopyButton=shareSheet&&shareSheet.querySelector('[data-share-copy]');
+  let activeShareLink='',activeShareTitle='';
+  function closeFallbackShare(){
+    if(!shareSheet)return;
+    shareSheet.hidden=true;
+    shareSheet.setAttribute('aria-hidden','true');
+  }
+  function openFallbackShare(title,link){
+    if(!shareSheet)return;
+    activeShareTitle=title;
+    activeShareLink=link;
+    if(shareCaption)shareCaption.textContent=title+' — Live Education BD';
+    const encodedUrl=encodeURIComponent(link);
+    const encodedText=encodeURIComponent(title+' — Live Education BD');
+    const destinations={
+      whatsapp:'https://wa.me/?text='+encodeURIComponent(title+' — Live Education BD '+link),
+      facebook:'https://www.facebook.com/sharer/sharer.php?u='+encodedUrl,
+      telegram:'https://t.me/share/url?url='+encodedUrl+'&text='+encodedText,
+      sms:'sms:?body='+encodeURIComponent(title+' — Live Education BD '+link),
+      email:'mailto:?subject='+encodeURIComponent(title+' — Live Education BD')+'&body='+encodeURIComponent(title+' — Live Education BD\n'+link)
+    };
+    shareSheet.querySelectorAll('[data-share-destination]').forEach(function(anchor){
+      const key=anchor.getAttribute('data-share-destination');
+      anchor.setAttribute('href',destinations[key]||'#');
+    });
+    shareSheet.hidden=false;
+    shareSheet.setAttribute('aria-hidden','false');
+    const closeButton=shareSheet.querySelector('[data-share-close]');
+    if(closeButton)closeButton.focus();
+  }
+  if(shareSheet){
+    shareSheet.addEventListener('click',async function(event){
+      if(event.target===shareSheet||event.target.closest('[data-share-close]')){
+        closeFallbackShare();
+        return;
+      }
+      const copyButton=event.target.closest('[data-share-copy]');
+      if(copyButton){
+        try{await copyText(activeShareLink);closeFallbackShare();notice('প্যাকেজের লিংক কপি হয়েছে!');}
+        catch(e){notice('লিংক কপি করা যায়নি।');}
+      }
+    });
+    document.addEventListener('keydown',function(event){
+      if(event.key==='Escape'&&!shareSheet.hidden)closeFallbackShare();
+    });
+  }
   root.addEventListener('click', async function(event){
     const btn=event.target.closest('button[data-ref-copy],button[data-ref-share]');
     if(!btn || btn.disabled) return;
@@ -155,9 +239,19 @@
       return;
     }
     const title=btn.getAttribute('data-title')||'Package';
-    if(navigator.share){
-      try{await navigator.share({title,text:title+' — Live Education BD',url:link});}
-      catch(e){if(e.name!=='AbortError')notice('শেয়ার করা যায়নি। আবার চেষ্টা করুন।');}
+    const isMobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||window.matchMedia('(max-width: 767px)').matches;
+    if(typeof navigator.share==='function'){
+      try{
+        await navigator.share({title,text:title+' — Live Education BD',url:link});
+        return;
+      }catch(e){
+        if(e&&e.name==='AbortError')return;
+        // Some mobile browsers expose navigator.share but reject it inside WebViews.
+        if(!isMobile){notice('শেয়ার করা যায়নি। আবার চেষ্টা করুন।');return;}
+      }
+    }
+    if(isMobile){
+      openFallbackShare(title,link);
     }else{
       try{await copyText(link);notice('Share সাপোর্ট নেই; লিংক কপি হয়েছে। এখন পেস্ট করুন।');}
       catch(e){notice('Share সাপোর্ট নেই। View Package থেকে লিংক কপি করুন।');}

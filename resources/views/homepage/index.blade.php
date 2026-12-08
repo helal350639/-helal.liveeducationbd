@@ -229,7 +229,7 @@
 .lebd-home-course-image{position:relative;flex:0 0 37%;min-width:0;overflow:hidden;background:linear-gradient(120deg,#d5ebff,#f0f8ff)}
 .lebd-home-course-card:nth-child(2) .lebd-home-course-image{background:linear-gradient(120deg,#e9e1ff,#f5f1ff)}
 .lebd-home-course-card:nth-child(3) .lebd-home-course-image{background:linear-gradient(120deg,#d7f7ec,#edfff8)}
-.lebd-home-course-image img{width:100%;height:100%;max-height:240px;object-fit:contain;object-position:center;display:block;background:#eef4fb}
+.lebd-home-course-image img{width:100%;height:100%;max-height:240px;object-fit:cover;display:block}
 .lebd-home-course-badge{position:absolute;left:7px;top:8px;padding:4px 7px;display:inline-flex;align-items:center;gap:4px;border-radius:7px;font-size:10px;font-weight:800;background:#0879ed;color:#fff}
 .lebd-home-course-body{min-width:0;flex:1;display:flex;flex-direction:column;padding:14px}
 .lebd-home-card-kicker{font-size:10px;letter-spacing:.04em;font-weight:800;color:#0575c7}
@@ -240,7 +240,7 @@
 .lebd-home-batch-slider,.lebd-free-slider{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-x:contain;padding:4px 3px 12px}
 .lebd-home-batch-slider::-webkit-scrollbar,.lebd-free-slider::-webkit-scrollbar{display:none}
 .lebd-home-batch-card{flex:0 0 calc((100% - 32px)/3);min-width:0;scroll-snap-align:start;border:1px solid #dce8f5;border-radius:15px;background:#fff;overflow:hidden;box-shadow:0 6px 21px rgba(13,56,110,.08)}
-.lebd-home-batch-cover{position:relative;height:165px;background:#eef4fb;overflow:hidden}.lebd-home-batch-cover img{height:100%;width:100%;object-fit:contain;object-position:center;display:block;background:#eef4fb}
+.lebd-home-batch-cover{position:relative;height:165px;background:#ebf5fd;overflow:hidden}.lebd-home-batch-cover img{height:100%;width:100%;object-fit:cover;display:block}
 .lebd-home-batch-badge{position:absolute;top:9px;left:9px;padding:6px 9px;display:inline-flex;align-items:center;gap:6px;border-radius:7px;background:#0aa963;color:#fff;font-size:11px;font-weight:800}.lebd-home-batch-badge i{font-size:7px}
 .lebd-home-batch-body{display:flex;flex-direction:column;padding:13px 14px 15px;min-height:133px}
 .lebd-home-batch-body h3{margin:0 0 6px;font-size:17px;font-weight:850;color:#112d5b;line-height:1.45;overflow-wrap:anywhere}
@@ -304,6 +304,21 @@
 }
 @media(max-width:370px){.lebd-home-hero h1{font-size:25px}.lebd-home-section-title h2{font-size:17px}.lebd-free-flag{display:none}}
 @media(prefers-reduced-motion:reduce){.lebd-home-batch-slider,.lebd-free-slider{scroll-behavior:auto}.lebd-home-course-card,.lebd-home-primary-link,.lebd-home-outline-link{transition:none}}
+/* LEBD image visibility fix: show complete uploaded course and batch artwork. */
+.lebd-home-course-card{display:flex;flex-direction:column;min-height:0;}
+.lebd-home-course-image{display:block;flex:0 0 auto;width:100%;height:142px;min-height:142px;}
+.lebd-home-course-image>img{display:block;width:100%;height:100%;max-height:none;object-fit:contain;object-position:center;background:transparent;}
+.lebd-home-course-image .lebd-home-gov-logo{width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;}
+.lebd-home-course-image .lebd-home-gov-logo img{display:block;width:100%;height:calc(100% - 22px);max-height:none;object-fit:contain;object-position:center;}
+.lebd-home-batch-cover{height:165px;}
+.lebd-home-batch-cover>img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#eef6ff;}
+@media(max-width:680px){
+  .lebd-home-course-card{flex-direction:column;}
+  .lebd-home-course-image{width:100%;height:132px;min-height:132px;}
+  .lebd-home-course-image>img{width:100%;height:100%;object-fit:contain;}
+  .lebd-home-batch-cover{height:132px;}
+  .lebd-home-batch-cover>img{width:100%;height:100%;object-fit:contain;}
+}
 </style>
 
 <script>
@@ -2914,7 +2929,7 @@ document.addEventListener('DOMContentLoaded', function () {
 .lebd-homepage-canvas .lebd-home-course-card {display:flex;flex-direction:column;min-height:330px;border-radius:20px;border:1px solid #e0e9f6;box-shadow:0 9px 27px rgba(8,48,100,.10);background:#fff;overflow:hidden;}
 .lebd-homepage-canvas .lebd-home-course-card:hover {transform:translateY(-5px);box-shadow:0 18px 33px rgba(10,53,100,.16);}
 .lebd-homepage-canvas .lebd-home-course-image {width:100%;height:190px;flex:0 0 190px;background:#e8f4ff;}
-.lebd-homepage-canvas .lebd-home-course-image img {height:100%;max-height:none;width:100%;object-fit:contain;object-position:center;background:#eef4fb;}
+.lebd-homepage-canvas .lebd-home-course-image img {height:100%;max-height:none;width:100%;object-fit:cover;object-position:center;}
 .lebd-homepage-canvas .lebd-home-course-badge {font-size:12px;padding:6px 11px;top:13px;left:13px;border-radius:9px;box-shadow:0 4px 12px rgba(0,0,0,.12)}
 .lebd-homepage-canvas .lebd-home-course-body {padding:18px 20px 19px;min-height:137px;}
 .lebd-homepage-canvas .lebd-home-course-body h3 {font-size:22px;line-height:1.45;margin:6px 0 16px;}
@@ -2924,7 +2939,7 @@ document.addEventListener('DOMContentLoaded', function () {
 .lebd-homepage-canvas .lebd-home-batch-card {flex:0 0 calc((100% - 36px)/3);border-radius:18px;box-shadow:0 8px 24px rgba(13,54,110,.10);}
 .lebd-homepage-canvas .lebd-home-batch-slider.lebd-home-few-batches .lebd-home-batch-card {flex-basis:calc((100% - 18px)/2);}
 .lebd-homepage-canvas .lebd-home-batch-cover {height:170px;}
-.lebd-homepage-canvas .lebd-home-batch-cover img {width:100%;height:100%;object-fit:contain;object-position:center;background:#eef4fb;}
+.lebd-homepage-canvas .lebd-home-batch-cover img {width:100%;height:100%;object-fit:cover;}
 .lebd-homepage-canvas .lebd-home-batch-body {min-height:152px;padding:15px 16px 17px;}
 .lebd-homepage-canvas .lebd-home-batch-body h3 {font-size:19px;min-height:40px;}
 .lebd-homepage-canvas .lebd-home-batch-button {font-size:14px;padding:12px;border-radius:10px;}
@@ -3339,9 +3354,3 @@ document.addEventListener('DOMContentLoaded', function () {
 
 @endif
 @endsection
-
-<style>
-/* LEBD image-fit fix: preserve the complete uploaded course and batch artwork. */
-.lebd-homepage-canvas .lebd-home-course-image img,
-.lebd-homepage-canvas .lebd-home-batch-cover img { object-fit:contain !important; object-position:center center !important; transform:none !important; background:#eef4fb; }
-</style>

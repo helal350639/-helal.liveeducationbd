@@ -854,3 +854,65 @@
   .mcq-heading{padding:8px 10px;gap:7px}
   .mcq-heading h2{font-size:12px}
 }
+
+
+/* LEBD v84 — mobile MCQ department cards match the compact E-Book category layout. */
+@media (max-width: 768px) {
+  .mcq-job-section .mcq-category-grid,
+  .mcq-study-section .mcq-study-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    column-gap: 11px !important;
+    row-gap: 12px !important;
+  }
+
+  .mcq-job-section .mcq-category-card,
+  .mcq-study-section .mcq-study-card {
+    min-width: 0 !important;
+    min-height: 74px !important;
+    padding: 7px 5px !important;
+    gap: 4px !important;
+    border-radius: 11px !important;
+  }
+
+  .mcq-job-section .mcq-card-icon,
+  .mcq-study-section .study-card-icon {
+    width: 30px !important;
+    height: 28px !important;
+    margin: 0 !important;
+    font-size: 21px !important;
+  }
+
+  .mcq-job-section .mcq-category-card h3,
+  .mcq-study-section .mcq-study-card h3 {
+    padding: 0 2px !important;
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    text-align: center !important;
+  }
+}
+
+@media (max-width: 400px) {
+  .mcq-job-section .mcq-category-grid,
+  .mcq-study-section .mcq-study-grid {
+    column-gap: 10px !important;
+    row-gap: 11px !important;
+  }
+
+  .mcq-job-section .mcq-category-card,
+  .mcq-study-section .mcq-study-card {
+    min-height: 70px !important;
+    padding: 6px 4px !important;
+  }
+
+  .mcq-job-section .mcq-card-icon,
+  .mcq-study-section .study-card-icon {
+    width: 28px !important;
+    height: 26px !important;
+    font-size: 20px !important;
+  }
+
+  .mcq-job-section .mcq-category-card h3,
+  .mcq-study-section .mcq-study-card h3 {
+    font-size: 9px !important;
+  }
+}

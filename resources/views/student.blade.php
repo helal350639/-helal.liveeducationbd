@@ -204,71 +204,33 @@ $user = Auth::guard('student')->user();
     <script src="{{ asset('web/js/lebd-support-chat-v60.js') }}?v=60" defer></script>
     <script src="{{ asset('web/js/lebd-live-chat-v1.js') }}?v=3" defer></script>
     <script src="{{ asset('web/js/lebd-global-night-mode-v62.js') }}?v=62" defer></script>
-    {{-- LEBD-06: measure fixed/sticky site header and reserve its real height on every viewport. --}}
+    {{-- LEBD-06 v82: the shared fixed header already reserves its height with #lebdHeaderSpacer.
+         Do not recalculate main padding from getBoundingClientRect() while scrolling: that
+         mixed viewport coordinates with document flow and caused the page to jump. --}}
     <script>
     (function () {
       'use strict';
       var main = document.getElementById('lebd-student-main');
       if (!main) return;
 
-      var scheduled = false;
-      function schedule() {
-        if (scheduled) return;
-        scheduled = true;
-        window.requestAnimationFrame(syncOffset);
-      }
-      function syncOffset() {
-        scheduled = false;
+      // The shared header inserts a real flow spacer immediately after #Header.
+      // That spacer is resized when the header itself changes height, so no extra
+      // main padding is required. This early return prevents scroll-position-based
+      // padding changes on mobile and desktop.
+      if (document.getElementById('lebdHeaderSpacer')) {
         main.style.removeProperty('--lebd-student-header-offset');
-
-        var header = document.getElementById('Header') || document.querySelector('header');
-        if (!header) return;
-
-        var candidates = [header];
-        header.querySelectorAll('nav, .navbar, .mobile-header, .mobile-nav, .header-main, .header-sticky')
-          .forEach(function (el) { candidates.push(el); });
-
-        var bottom = 0;
-        candidates.forEach(function (el) {
-          if (!el || el.nodeType !== 1) return;
-          var style = window.getComputedStyle(el);
-          var position = style.position;
-          if (position !== 'fixed' && position !== 'sticky') return;
-
-          var rect = el.getBoundingClientRect();
-          // Only count a visible top header, not dropdowns, drawers or floating widgets.
-          if (rect.top <= 2 && rect.bottom > 0 &&
-              rect.height > 0 && rect.height <= 220 &&
-              rect.width >= window.innerWidth * 0.5) {
-            bottom = Math.max(bottom, rect.bottom);
-          }
-        });
-
-        if (!bottom) return;
-        var mainTop = main.getBoundingClientRect().top;
-        if (mainTop < bottom) {
-          main.style.setProperty('--lebd-student-header-offset',
-            Math.ceil(bottom - mainTop + 8) + 'px');
-        }
+        return;
       }
 
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', schedule);
-      } else {
-        schedule();
-      }
-      window.addEventListener('load', schedule);
-      window.addEventListener('resize', schedule, { passive: true });
-      window.addEventListener('orientationchange', schedule);
-
+      // Fallback for exceptional student-layout pages that do not render the
+      // shared header/spacer (for example, distraction-free timed exam screens).
       var header = document.getElementById('Header') || document.querySelector('header');
-      if (header && window.ResizeObserver) {
-        new ResizeObserver(schedule).observe(header);
-      }
-      // Re-check after late-loading fonts/images and when responsive navigation changes.
-      if (window.matchMedia) {
-        var mobileQuery = window.matchMedia('(max-width: 768px)');
-        if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', schedule);
+      if (!header) return;
+      var style = window.getComputedStyle(header);
+      if (style.position !== 'fixed' && style.position !== 'sticky') return;
+      var rect = header.getBoundingClientRect();
+      if (rect.top <= 2 && rect.bottom > 0 && rect.height > 0 && rect.height <= 220) {
+        main.style.setProperty('--lebd-student-header-offset', Math.ceil(rect.height + 8) + 'px');
       }
     })();
     </script>

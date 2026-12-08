@@ -176,3 +176,59 @@
   .lebd-ebook-home .lebd-ebook-heading h2{font-size:17px}
   .lebd-ebook-home .lebd-ebook-card-name{font-size:16px}
 }
+
+
+/* LEBD v33 — Mobile E-Book category buttons: three columns, more breathing room,
+   shorter landscape-style cards. Desktop layout and all links remain unchanged. */
+@media (max-width: 720px) {
+  .lebd-ebook-home .lebd-ebook-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 11px;
+    row-gap: 12px;
+    padding: 10px 10px 13px;
+  }
+
+  .lebd-ebook-home .lebd-ebook-card {
+    min-height: 78px;
+    padding: 7px 5px;
+    gap: 5px;
+  }
+
+  .lebd-ebook-home .lebd-ebook-icon-circle {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+  }
+
+  .lebd-ebook-home .lebd-ebook-card-name {
+    font-size: 11px;
+    line-height: 1.15;
+  }
+}
+
+@media (max-width: 440px) {
+  .lebd-ebook-home .lebd-ebook-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 10px;
+    row-gap: 12px;
+    padding: 9px 9px 12px;
+  }
+
+  .lebd-ebook-home .lebd-ebook-card {
+    min-height: 72px;
+    padding: 6px 4px;
+    gap: 4px;
+    border-radius: 11px;
+  }
+
+  .lebd-ebook-home .lebd-ebook-icon-circle {
+    width: 29px;
+    height: 29px;
+    font-size: 17px;
+  }
+
+  .lebd-ebook-home .lebd-ebook-card-name {
+    font-size: 10px;
+    line-height: 1.15;
+  }
+}
